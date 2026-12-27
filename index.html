@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#fdf5f8;
@@ -368,7 +368,7 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .grid button:active div{transform:scale(1.28)}
 .grid small{color:rgba(255,255,255,.84);font-weight:500;font-size:.76rem}
 
-/* Hero Sayaç & Ana Ekran */
+/* Minimal & Zarif Gün Sayacı Kartı */
 #us{
   width:132px;height:132px;border-radius:50%;object-fit:cover;
   display:block;margin:8px auto 14px;padding:3.5px;
@@ -395,23 +395,30 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 
 .hero{
   position:relative;overflow:hidden;
-  margin-top:14px;padding:30px 20px 24px;border-radius:28px;
-  text-align:center;color:#fff;cursor:pointer;user-select:none;
-  background:linear-gradient(135deg,var(--pink),var(--pink-dark),#ff4d8d);
-  background-size:200% 200%;
-  animation:gradShift 8s ease infinite;
-  box-shadow:0 18px 36px color-mix(in srgb,var(--pink) 36%,transparent);
-  transition:transform .22s var(--spring);
+  margin-top:14px;padding:24px 20px 22px;border-radius:24px;
+  text-align:center;color:var(--ink);cursor:pointer;user-select:none;
+  background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  transition:transform .22s var(--spring),border-color .25s ease;
 }
-.hero:active{transform:scale(.96)}
+.hero:active{transform:scale(.97)}
 .hero::before{
   content:"";position:absolute;inset:0;
-  background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.26),transparent 48%);
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--pink) 16%,transparent),transparent 70%);
   pointer-events:none;
 }
-@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.big{font-size:4.4rem;font-weight:800;line-height:1;letter-spacing:-.04em;position:relative;text-shadow:0 6px 20px rgba(0,0,0,.18)}
-#daysText{margin-top:6px;font-size:.92rem;font-weight:600;opacity:.92;position:relative}
+.big{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:4.2rem;font-weight:500;line-height:1;letter-spacing:-.02em;
+  color:var(--ink);position:relative;
+}
+.ring .big{color:#fff;font-size:3.6rem}
+#daysText{
+  margin-top:8px;font-size:.74rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--soft);position:relative;
+}
 
 /* Formlar & Butonlar */
 input,button,select,textarea{
@@ -1232,7 +1239,7 @@ function fill(){
   for(const [f,v] of [[$('#set'),S()],[$('#cycle'),data.meta.cycle||{}]])
     for(const i of f.querySelectorAll('input'))if(v[i.name]&&!f.contains(document.activeElement))i.value=v[i.name];
 }
-['🥰 Mutluyum','🥺 Özledim','😴 Yorgunum','🍔 Açım'].forEach(v=>$('#moodBtns').append(btn(v.split(' ')[0],async()=>{if(await write('meta','mood'+me,{v,t:Date.now()})){sfx('send');toast(v)}})));
+['🥰 Mutluyum','🥺 Özledim','😴 Yorgunum','🍔 Açım'].forEach(v=>$('#moodBtns').append(btn(v.split(' ')[0],async()=>{if(await write('meta','mood'+me,{v,t:Date.now()})){sfx('send');toast(v);notify(v)}})));
 $('#moodBtns').querySelectorAll('button').forEach((b,i)=>{b.style.flex=1;b.setAttribute('aria-label',['Mutluyum','Özledim','Yorgunum','Açım'][i])});
 $('#who').value=me;
 $('#who').onchange=e=>{me=+e.target.value;put('me',me);render()};
