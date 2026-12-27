@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bizim Köşe</title>
+<title>Ceyda ve Yaman</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bizim Köşe">
+<meta name="apple-mobile-web-app-title" content="Ceyda ve Yaman">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Çiftler için ortak uygulama: birlikte geçen gün sayacı, özel günlere geri sayım, alışveriş listesi, ortak notlar, sohbet ve döngü takibi. Pembe ve mor tonlarda, telefona uygun.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
@@ -49,7 +50,7 @@ nav button{min-width:0;font-size:.65rem!important}
 </head>
 <body>
 <form id="login" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px;gap:12px">
-<h1>Bizim Köşe 💘</h1><input type="email" name="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required>
+<h1>Ceyda ve Yaman 💘</h1><input type="email" name="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required>
 <input type="password" name="pass" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
 <button class="p">Giriş yap</button><small id="err" aria-live="polite"></small></form>
 <main>
@@ -65,7 +66,7 @@ nav button{min-width:0;font-size:.65rem!important}
 </section>
 
 <section id="sinyal" hidden><h2>Ne hissediyorsun?</h2><a class="call" id="call" hidden></a>
-<div class="grid" id="sigBtns"></div><small id="sigNote" aria-live="polite">Sinyalin, sevgilin uygulamayı açtığında görünür.</small><h2>Son sinyaller</h2><ul id="sig"></ul></section>
+<div class="grid" id="sigBtns"></div><small id="sigNote" aria-live="polite">Bildirim kurulduysa sevgilinin telefonuna da gider.</small><h2>Son sinyaller</h2><ul id="sig"></ul></section>
 
 <section id="takvim" hidden><div class="row" style="align-items:center;justify-content:space-between"><button type="button" id="prev" aria-label="Önceki ay">◀</button><h2 id="month" style="margin:0"></h2><button type="button" id="nxt" aria-label="Sonraki ay">▶</button></div>
 <div class="cal" id="cal"></div><h2 id="dayTitle"></h2>
@@ -93,6 +94,9 @@ nav button{min-width:0;font-size:.65rem!important}
 
 <section id="ayar" hidden><h2>Ayarlar</h2>
 <label>Bu telefonu kim kullanıyor?<select id="who"><option value="0">Ben</option><option value="1">Sevgilim</option></select></label>
+<div class="card" style="margin-bottom:12px"><b>Bildirimler</b><small id="pushState" aria-live="polite">Kapalıysa aşağıdan aç.</small>
+<div class="row"><input id="url" type="url" placeholder="Sunucu adresi (https://…workers.dev)" aria-label="Sunucu adresi"><button type="button" id="saveUrl">Kaydet</button></div>
+<button type="button" class="p" id="push">Bu telefonda bildirimleri aç</button></div>
 <form id="set">
 <label>Benim adım<input name="a" maxlength="30"></label>
 <label>Sevgilimin adı<input name="b" maxlength="30"></label>
@@ -192,7 +196,7 @@ $('#plan').onsubmit=async e=>{
   if(text&&await write('plans',newId(),{text,date:sel,by:me,t:Date.now()}))i.value='';
 };
 ['🚨 Regl modu: çikolata ve sıcak su','💐 Çiçek istiyorum','❤️ Seni özledim','☕ Kahve molası','🫖 Çay istiyorum','🍫 Tatlı istiyorum','🍟 Cips istiyorum','🍕 Çok acıktım','😤 Küstüm','🤗 Sarılmak istiyorum'].forEach(text=>$('#sigBtns').append(btn(text,async()=>{
-  if(await write('sig',newId(),{text,by:me,t:Date.now()}))$('#sigNote').textContent='Gönderildi: '+text;
+  if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#sigNote').textContent='Gönderildi: '+text;notify(text)}
   else $('#sigNote').textContent='Gönderilemedi, birazdan tekrar dene.';
 })));
 $('#began').onclick=async e=>{
@@ -200,6 +204,33 @@ $('#began').onclick=async e=>{
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Onaylamak için tekrar dokun';return}
   const n=new Date(),start=iso(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
   if(await write('meta','cycle',{start,len:(data.meta.cycle||{}).len||28})){b.dataset.ok='';b.textContent='Kaydedildi'}
+};
+const say=t=>{$('#pushState').textContent=t;$('#status').textContent=t};
+async function notify(message){
+  const url=(data.meta.push||{}).url,s=data.meta['sub'+(1-me)];
+  if(!url||!s)return;
+  try{
+    const idToken=await firebase.auth().currentUser.getIdToken();
+    const r=await fetch(url,{method:'POST',body:JSON.stringify({idToken,sub:JSON.parse(s.j),title:name(me)+' 💌',body:message})});
+    if(!r.ok)throw 0;
+  }catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
+}
+$('#saveUrl').onclick=async()=>{
+  const url=$('#url').value.trim();
+  if(!url.startsWith('https://')){say('Adres https:// ile başlamalı.');return}
+  if(await write('meta','push',{url}))say('Sunucu adresi kaydedildi.');
+};
+$('#push').onclick=async()=>{
+  if(!ready)return;
+  if(!('serviceWorker' in navigator&&'PushManager' in window)){say('Uygulamayı ana ekrandaki simgeden aç.');return}
+  try{
+    if(await Notification.requestPermission()!=='granted'){say('Bildirim izni verilmedi.');return}
+    await navigator.serviceWorker.register('sw.js');
+    const reg=await navigator.serviceWorker.ready;
+    const key=Uint8Array.from(atob("BLgcfQ6B5RBRm7tvD2-HVM5Q_7r0Vuc6SEBpdM3MXPj37PWswZ-zYc0WsHmjBYZ-7DCO-wxbsdkEsNNhz8sgXiU".replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    if(await write('meta','sub'+me,{j:JSON.stringify(sub)}))say('Bildirimler açık ('+name(me)+') ✓');
+  }catch(e){say('Bildirim açılamadı: '+e.message)}
 };
 function render(){
   extras();
@@ -239,7 +270,7 @@ $('#who').value=me;
 $('#who').onchange=e=>{me=+e.target.value;put('me',me);render()};
 document.querySelectorAll('form[data-col]').forEach(f=>f.onsubmit=async e=>{
   e.preventDefault();const i=f.querySelector('input'),text=i.value.trim();
-  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()}))i.value='';
+  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){i.value='';if(f.dataset.col==='chat')notify(text)}
 });
 for(const [sel,id] of [['#set','settings'],['#cycle','cycle']])$(sel).onsubmit=async e=>{
   e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
