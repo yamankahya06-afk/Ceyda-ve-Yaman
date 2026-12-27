@@ -45,6 +45,10 @@ section[hidden]{display:none}
 .ring{width:220px;height:220px;border-radius:50%;background:var(--pink);color:#fff;margin:12px auto;display:grid;place-content:center;text-align:center}
 .call{display:block;text-align:center;background:#1f6b45;color:#fff;border-radius:18px;padding:14px;font-weight:800;text-decoration:none}
 nav button{min-width:0;font-size:.65rem!important}
+nav{overflow-x:auto}nav button{flex:1 0 66px!important}
+li img{width:100%;border-radius:12px;display:block}textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;width:100%}
+#gift{position:fixed;inset:0;z-index:30;background:var(--pink);color:#fff;overflow:auto;padding:60px 24px;text-align:center;white-space:pre-wrap}#gift[hidden]{display:none}
+#gift i{position:fixed;top:-40px;font-style:normal;font-size:28px;animation:fall 5s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(110vh)}}
 .me{margin-left:36px;background:var(--butter);color:#3b1633}.me small{color:#6b4a2a}
 </style>
 </head>
@@ -79,6 +83,7 @@ nav button{min-width:0;font-size:.65rem!important}
 <form class="row" data-col="notes"><input placeholder="Bir not bırak" aria-label="Not" maxlength="500" required><button class="p">Ekle</button></form><ul id="notes"></ul></section>
 
 <section id="sohbet" hidden><h2>Sohbetimiz</h2><ul id="chat"></ul>
+<div class="row"><button type="button" id="mic" style="flex:1">🎤 Sesli mesaj kaydet</button></div>
 <form class="row" data-col="chat"><input placeholder="Mesaj yaz" aria-label="Mesaj" maxlength="500" required><button class="p">Gönder</button></form></section>
 
 <section id="dongu" hidden><h2>Döngü takibi</h2>
@@ -92,7 +97,17 @@ nav button{min-width:0;font-size:.65rem!important}
 <button class="p">Kaydet</button></form>
 <small>Tarihler yalnızca tahmindir; korunma amacıyla kullanmayın.</small></section>
 
+<section id="album" hidden><h2>Anı albümümüz</h2><input id="cap" placeholder="Fotoğrafa not (isteğe bağlı)" aria-label="Fotoğraf notu" maxlength="200" style="width:100%">
+<label style="margin-top:8px">Fotoğraf ekle<input type="file" id="photo" accept="image/*"></label><small id="photoState" aria-live="polite"></small><ul id="photos"></ul></section>
+
+<section id="biz" hidden><h2>Seni neden seviyorum?</h2><div class="card" id="today"></div>
+<form class="row" data-col="why"><input placeholder="Bir sebep yaz" aria-label="Sebep" maxlength="300" required><button class="p">Ekle</button></form><small>Her gün sevgiline senin sebeplerinden biri görünür.</small><ul id="why"></ul>
+<h2>Yapılacaklarımız</h2><form class="row" data-col="todo"><input placeholder="Yer, film, plan…" aria-label="Plan" maxlength="200" required><button class="p">Ekle</button></form><ul id="todo"></ul></section>
+
 <section id="ayar" hidden><h2>Ayarlar</h2>
+<label>Renk teması<select id="theme"><option value="0">Pembe</option><option value="1">Mor</option><option value="2">Mavi</option><option value="3">Siyah</option></select></label>
+<div id="giftBox" class="card" style="margin-bottom:12px" hidden><b>Doğum günü mektubu</b><small id="giftState" aria-live="polite">Ceyda’ya yalnızca doğum gününde açılır.</small>
+<textarea id="letter" rows="5" maxlength="3000" aria-label="Mektup"></textarea><div class="row"><button type="button" class="p" id="saveLetter">Kaydet</button><button type="button" id="preview">Önizle</button></div></div>
 <label>Bu telefonu kim kullanıyor?<select id="who"><option value="0">Ben</option><option value="1">Sevgilim</option></select></label>
 <div class="card" style="margin-bottom:12px"><b>Bildirimler</b><small id="pushState" aria-live="polite">Kapalıysa aşağıdan aç.</small>
 <div class="row"><input id="url" type="url" placeholder="Sunucu adresi (https://…workers.dev)" aria-label="Sunucu adresi"><button type="button" id="saveUrl">Kaydet</button></div>
@@ -109,6 +124,7 @@ nav button{min-width:0;font-size:.65rem!important}
 <button class="p">Kaydet</button></form></section>
 </main>
 <nav></nav>
+<div id="gift" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
@@ -116,13 +132,13 @@ nav button{min-width:0;font-size:.65rem!important}
 const $=s=>document.querySelector(s);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let db=null,ready=false,me=get('me')===1?1:0,data={meta:{},shop:{},notes:{},chat:{},sig:{},plans:{}};
+let db=null,ready=false,me=get('me')===1?1:0,data={meta:{},shop:{},notes:{},chat:{},sig:{},plans:{},album:{},why:{},todo:{}};
 const S=()=>data.meta.settings||{};
 const name=i=>(i?S().b:S().a)||(i?'Sevgilim':'Ben');
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
 
-[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['dongu','🌙','Döngü'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
+[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['album','📷','Albüm'],['biz','🫙','Biz'],['dongu','🌙','Döngü'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
   const b=btn('',()=>{document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');scrollTo(0,0)});
   b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');$('nav').append(b);
 });
@@ -232,7 +248,75 @@ $('#push').onclick=async()=>{
     if(await write('meta','sub'+me,{j:JSON.stringify(sub)}))say('Bildirimler açık ('+name(me)+') ✓');
   }catch(e){say('Bildirim açılamadı: '+e.message)}
 };
+const CEYDA='ceydacavus21@gmail.com';
+const delBtn=(col,id)=>{const d=btn('Sil',()=>{if(d.textContent==='Sil')d.textContent='Emin misin?';else write(col,id,null)});return d};
+const sorted=c=>Object.entries(data[c]).sort((a,b)=>a[1].t-b[1].t);
+function more(){
+  $('#photos').replaceChildren(...sorted('album').reverse().map(([id,x])=>{
+    const li=el('li'),img=el('img'),box=el('span');img.src=x.img;img.alt=x.text||'Anı';
+    box.append(img,el('small',(x.text?x.text+' · ':'')+new Date(x.t).toLocaleDateString('tr-TR')),delBtn('album',id));li.append(box);return li;
+  }));
+  const why=sorted('why'),theirs=why.filter(([,x])=>x.by!==me);
+  $('#today').textContent=theirs.length?'💗 '+theirs[Math.floor(today()/864e5)%theirs.length][1].text:'Henüz bir sebep yazılmadı.';
+  $('#why').replaceChildren(...why.filter(([,x])=>x.by===me).map(([id,x])=>{const li=row(String(x.text),'Senin yazdığın');li.append(delBtn('why',id));return li}));
+}
+function theme(n){
+  const t=[null,['#1a1030','#2a1c4a','#453270','#7c4dcc'],['#0b1a2e','#152a47','#29486e','#2269b5'],['#0c0c0e','#1b1b1f','#35353c','#b3325f']][n];
+  ['--bg','--card','--line','--pink'].forEach((k,i)=>t?document.documentElement.style.setProperty(k,t[i]):document.documentElement.style.removeProperty(k));
+  if(t){document.documentElement.style.setProperty('--ink','#f6f0ff');document.documentElement.style.setProperty('--soft','#b9aecb')}
+  else{document.documentElement.style.removeProperty('--ink');document.documentElement.style.removeProperty('--soft')}
+}
+$('#theme').value=get('theme')||0;theme(get('theme')||0);
+$('#theme').onchange=e=>{put('theme',+e.target.value);theme(+e.target.value)};
+function openGift(text){
+  const g=$('#gift');g.replaceChildren(el('h1','İyi ki doğdun 🎂'),el('p',text),btn('Kapat',()=>g.hidden=true));
+  for(let i=0;i<18;i++){const x=el('i',['💗','🎈','✨'][i%3]);x.style.left=(i*37%96)+'%';x.style.animationDelay=(i*.4)+'s';g.append(x)}
+  g.hidden=false;
+}
+let gifted=false,letterFilled=false;
+function gift(){
+  const u=firebase.auth().currentUser;if(!u||!ready)return;
+  $('#giftBox').hidden=u.email===CEYDA;
+  const l=data.meta.letter;
+  if(u.email!==CEYDA){if(l&&!letterFilled){letterFilled=true;$('#giftState').textContent='Mektup kayıtlı ✓ Değiştirmek için yeniden yaz.'}return}
+  const d=(S().bb||'2000-01-22').slice(5);
+  if(!gifted&&l&&iso(today()).slice(5)===d){gifted=true;openGift(l.text)}
+}
+$('#saveLetter').onclick=async()=>{const text=$('#letter').value.trim();if(text&&await write('meta','letter',{text})){$('#letter').value='';$('#giftState').textContent='Mektup kaydedildi ✓'}};
+$('#preview').onclick=()=>openGift($('#letter').value.trim()||(data.meta.letter||{}).text||'Önce bir mektup yaz.');
+$('#photo').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const say=t=>$('#photoState').textContent=t;say('Yükleniyor…');
+  try{
+    const bm=await createImageBitmap(f);let size=900,img;
+    do{const k=Math.min(1,size/Math.max(bm.width,bm.height)),c=el('canvas');c.width=bm.width*k;c.height=bm.height*k;
+      c.getContext('2d').drawImage(bm,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7);size*=.8}while(img.length>600000);
+    if(await write('album',newId(),{img,text:$('#cap').value.trim(),by:me,t:Date.now()})){say('Eklendi ✓');$('#cap').value='';e.target.value=''}else say('Eklenemedi.');
+  }catch(x){say('Bu fotoğraf açılamadı.')}
+};
+let rec=null;
+$('#mic').onclick=async()=>{
+  const b=$('#mic');
+  if(rec){rec.stop();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[],m=new MediaRecorder(stream,{audioBitsPerSecond:32000});rec=m;
+    const timer=setTimeout(()=>m.state==='recording'&&m.stop(),30000);
+    m.ondataavailable=e=>chunks.push(e.data);
+    m.onstop=()=>{
+      clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());rec=null;b.textContent='🎤 Sesli mesaj kaydet';
+      const fr=new FileReader();
+      fr.onload=async()=>{
+        if(fr.result.length>900000){b.textContent='Kayıt çok büyük, daha kısa dene';return}
+        if(await write('chat',newId(),{text:'🎤 Sesli mesaj',audio:fr.result,by:me,t:Date.now()}))notify('🎤 Sesli mesaj');
+      };
+      fr.readAsDataURL(new Blob(chunks,{type:m.mimeType}));
+    };
+    m.start();b.textContent='⏹ Durdur ve gönder (en fazla 30 sn)';
+  }catch(x){b.textContent='Mikrofon izni gerekiyor'}
+};
 function render(){
+  more();gift();
   extras();
   const s=S();
   $('#title').textContent=s.a&&s.b?s.a+' & '+s.b:'Bizim Köşe';
@@ -242,13 +326,13 @@ function render(){
   $('#dates').replaceChildren(...ds.map(([t,d])=>{const n=Math.round((d-today())/864e5);return row(t,fmt(d),n?n+' gün kaldı':'Bugün! 🎉')}));
   if(!ds.length)$('#dates').append(row('Henüz tarih yok','Ayarlar’dan ekleyin'));
   $('#moods').replaceChildren(...[0,1].map(i=>{const m=data.meta['mood'+i];return row(name(i),m?new Date(m.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz paylaşmadı',m&&m.v)}));
-  for(const col of ['shop','notes','chat']){
+  for(const col of ['shop','notes','chat','todo']){
     const items=Object.entries(data[col]).sort((a,b)=>a[1].t-b[1].t);
     if(col==='notes')items.reverse();
     $('#'+col).replaceChildren(...items.slice(col==='chat'?-100:0).map(([id,x])=>{
       const li=row(String(x.text),name(x.by));
-      if(col==='chat'){if(x.by===me)li.className='me';return li}
-      if(col==='shop'){if(x.done)li.className='done';li.prepend(btn(x.done?'✓':'○',()=>write(col,id,{...x,done:!x.done})))}
+      if(col==='chat'){if(x.by===me)li.className='me';if(x.audio)li.prepend(btn('▶',()=>new Audio(x.audio).play()));return li}
+      if(col==='shop'||col==='todo'){if(x.done)li.className='done';li.prepend(btn(x.done?'✓':'○',()=>write(col,id,{...x,done:!x.done})))}
       const del=btn('Sil',()=>{if(del.textContent==='Sil')del.textContent='Emin misin?';else write(col,id,null)});
       li.append(del);return li;
     }));
