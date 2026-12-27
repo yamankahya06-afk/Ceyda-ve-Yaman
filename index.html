@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-<link href="[https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#fdf5f8;
@@ -130,7 +130,6 @@ small{color:var(--soft);display:block;font-size:.8rem}
 .theme-dots button:hover{transform:scale(1.15)}
 .theme-dots button.active{transform:scale(1.22);border-color:var(--ink);box-shadow:0 0 0 2px var(--surface-solid)}
 
-/* Üst Yatay Menü Çubuğu */
 nav#topNav{
   position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
   max-width:460px;margin:0 auto 6px;padding:6px 16px 10px;
@@ -181,7 +180,6 @@ li a{color:var(--pink);font-weight:700;text-decoration:none;font-size:.86rem}
 li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .done{opacity:.6}.done span{text-decoration:line-through;color:var(--soft)}
 
-/* Sohbet Yazma Alanı Üstte */
 .chat-top{
   position:sticky;top:calc(74px + env(safe-area-inset-top,0px));z-index:14;
   background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -568,9 +566,22 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 <button type="button" id="hello" hidden>💌<span>Sana bir şey söyleyeceğim<br>Dokun</span></button>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="[https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js)"></script>
-<script src="[https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js)"></script>
-<script src="[https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js)"></script>
+<script>
+(function(){
+  const hideSplash=()=>{
+    const sp=document.getElementById('splash');
+    if(!sp)return;
+    sp.classList.add('out');
+    setTimeout(()=>sp.remove(),650);
+  };
+  window.addEventListener('error',hideSplash);
+  window.addEventListener('unhandledrejection',hideSplash);
+  setTimeout(hideSplash,1200);
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -654,9 +665,6 @@ function playAudio(src,b){
 
 let toastTimer=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-
-const hideSplash=()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').remove(),650)};
-setTimeout(hideSplash,1150);
 
 let lbOrig={src:'',cap:'',date:'',type:'image'},isMag=false;
 function closeLightbox(){$('#lightbox').hidden=true;$('#lbVid').pause();$('#lbVid').removeAttribute('src')}
@@ -839,7 +847,7 @@ async function shrink(f){
 }
 async function uploadCloudinary(file){
   const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLOUD_PRESET);
-  const r=await fetch(`[https://api.cloudinary.com/v1_1/$](https://api.cloudinary.com/v1_1/$){CLOUD_NAME}/auto/upload`,{method:'POST',body:fd});
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:'POST',body:fd});
   if(!r.ok)throw new Error('Yükleme başarısız');const j=await r.json();
   return {url:j.secure_url,type:j.resource_type==='video'?'video':'image'};
 }
@@ -891,7 +899,7 @@ function haversine(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),
 function locs(){
   const l0=data.meta.loc0,l1=data.meta.loc1;$('#distCard').hidden=!(l0&&l1);
   if(l0&&l1){const km=haversine(l0,l1);$('#distA').textContent=name(0);$('#distB').textContent=name(1);$('#distVal').textContent='💗 '+(km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km')}
-  $('#locs').replaceChildren(...[0,1].map(i=>{const l=data.meta['loc'+i],li=row(name(i),l?new Date(l.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Paylaşmadı');if(l){const a=el('a','Haritada aç');a.href='[https://maps.apple.com/?q='+encodeURIComponent(name(i))+'&ll='+l.lat+','+l.lng;a.target='_blank';li.append(a](https://maps.apple.com/?q='+encodeURIComponent(name(i))+'&ll='+l.lat+','+l.lng;a.target='_blank';li.append(a))}return li}));
+  $('#locs').replaceChildren(...[0,1].map(i=>{const l=data.meta['loc'+i],li=row(name(i),l?new Date(l.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Paylaşmadı');if(l){const a=el('a','Haritada aç');a.href='https://maps.apple.com/?q='+encodeURIComponent(name(i))+'&ll='+l.lat+','+l.lng;a.target='_blank';li.append(a)}return li}));
 }
 $('#shareLoc').onclick=()=>{const say=t=>$('#locState').textContent=t;if(!ready||!navigator.geolocation){say('Konum şu an alınamıyor.');return}say('Konum alınıyor…');const who=me;navigator.geolocation.getCurrentPosition(async p=>{if(await write('meta','loc'+who,{lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()})){say('Paylaşıldı 📍');sfx('send');toast('📍 Konum paylaşıldı');notify('📍 Konumumu paylaştım')}else say('Kaydedilemedi.')},()=>say('Konum izni gerekiyor.'),{enableHighAccuracy:true,timeout:15000})};
 $('#dropLoc').onclick=async()=>{if(await write('meta','loc'+me,null)){$('#locState').textContent='Konumun kaldırıldı.';sfx('del');toast('Konum kaldırıldı')}};
