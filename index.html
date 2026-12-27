@@ -361,12 +361,77 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
   background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.24),transparent 65%);
   pointer-events:none;
 }
-.grid button:first-child{grid-column:1/-1;padding:24px 16px;font-size:1.08rem}
+#sigBtns button:first-child{grid-column:1/-1;padding:24px 16px;font-size:1.08rem}
 .grid button div{font-size:1.95rem;margin-bottom:4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));transition:transform .3s var(--spring)}
 .grid button:hover div{transform:scale(1.18) rotate(-6deg)}
 .grid button:active{transform:scale(.93)}
 .grid button:active div{transform:scale(1.28)}
 .grid small{color:rgba(255,255,255,.84);font-weight:500;font-size:.76rem}
+
+/* 🔒 ÖZEL SEKME: Kilit Ekranı, 3D Kart & Kuponlar */
+.lock-card{
+  margin-top:24px;padding:34px 22px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  border-radius:28px;
+}
+.lock-icon{
+  width:72px;height:72px;border-radius:50%;font-size:2rem;
+  display:grid;place-content:center;
+  background:var(--surface-soft);border:1px solid var(--line);
+  box-shadow:0 10px 24px color-mix(in srgb,var(--pink) 18%,transparent);
+  animation:floatGentle 4s ease-in-out infinite;
+}
+.shake{animation:shakeX .38s ease}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.flip-wrap{perspective:1100px;margin:12px 0}
+.flip-card{
+  position:relative;width:100%;min-height:190px;cursor:pointer;
+  transform-style:preserve-3d;transition:transform .68s var(--spring);
+}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:26px;padding:24px 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  box-shadow:0 16px 34px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);
+}
+.flip-front{
+  background:linear-gradient(145deg,#2a0f24,#5c1038,#1c0a18);color:#fff;
+}
+.flip-front::before{
+  content:"";position:absolute;inset:8px;border-radius:20px;
+  border:1px dashed rgba(255,209,92,.35);pointer-events:none;
+}
+.flip-back{
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg,#9f1239,#581c87);color:#fff;
+}
+.flip-back .card-cat{
+  font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);padding:4px 12px;border-radius:999px;
+}
+.flip-back .card-txt{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:1.22rem;line-height:1.45;font-weight:500;
+}
+
+.coupon-list{display:grid;gap:10px;margin:10px 0 16px}
+.coupon{
+  position:relative;display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px dashed var(--pink);
+  border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.coupon::before,.coupon::after{
+  content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+  background:var(--bg);transform:translateY(-50%);border:1px solid var(--line);
+}
+.coupon::before{left:-9px}.coupon::after{right:-9px}
+.coupon .c-ic{font-size:1.8rem;flex-shrink:0}
+.coupon .c-info{flex:1;min-width:0}
+.coupon .c-title{font-weight:800;font-size:.94rem}
+.coupon button{padding:8px 14px;font-size:.78rem;border-radius:12px;flex-shrink:0}
 
 /* Minimal & Zarif Gün Sayacı Kartı */
 #us{
@@ -705,6 +770,57 @@ label input,label select{display:block;width:100%;margin-top:4px;color:var(--ink
   <form id="cform" class="card"><input name="kahve" placeholder="Kahvem (süt, şeker)" aria-label="Kahve"><input name="beden" placeholder="Kıyafet bedenim" aria-label="Beden"><input name="yuzuk" placeholder="Yüzük ölçüm" aria-label="Yüzük"><input name="ayak" placeholder="Ayakkabı numaram" aria-label="Ayakkabı"><input name="cicek" placeholder="En sevdiğim çiçek" aria-label="Çiçek"><button class="p">Kartımı kaydet</button></form>
 </section>
 
+<!-- 🔒 ŞİFRELİ ÖZEL SEKME -->
+<section id="ozel" hidden>
+  <div id="ozelLock" class="card lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2 style="margin:0">Özel Alan</h2>
+    <small>Sadece ikimize özel. Devam etmek için şifreyi gir.</small>
+    <form id="ozelForm" style="width:100%;max-width:280px;display:flex;flex-direction:column;gap:10px;margin-top:6px">
+      <input type="password" id="ozelPass" placeholder="Şifre" autocomplete="off" style="text-align:center;letter-spacing:.12em" required>
+      <button class="p" style="padding:12px">Kilidi Aç</button>
+    </form>
+  </div>
+
+  <div id="ozelBody" hidden>
+    <div class="sec-head">
+      <h2>🔥 Özel Köşemiz</h2>
+      <button type="button" id="lockNow" style="padding:6px 12px;font-size:.76rem">🔒 Kilitle</button>
+    </div>
+
+    <div class="eyebrow">ANINDA BİLDİRİM</div>
+    <h2 style="margin-top:2px">🔥 Ateşli Sinyaller</h2>
+    <div class="grid" id="hotBtns"></div>
+
+    <div class="eyebrow">DOKUN VE ÇEVİR</div>
+    <h2 style="margin-top:2px">🃏 3D Cesaret & Fantezi Kartı</h2>
+    <div class="flip-wrap">
+      <div class="flip-card" id="flipCard">
+        <div class="flip-face flip-front">
+          <div style="font-size:2.4rem">🃏</div>
+          <div style="font-weight:800;font-size:1.05rem">Kart Çekmek İçin Dokun</div>
+          <small style="color:rgba(255,255,255,.72)">Her dokunuşta yeni bir cesaret veya soru</small>
+        </div>
+        <div class="flip-face flip-back">
+          <span class="card-cat" id="cardCat">CESARET</span>
+          <div class="card-txt" id="cardTxt">...</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" id="drawCard" style="flex:1">🎲 Yeni Kart Çek</button>
+      <button type="button" class="p" id="sendCard">💌 Gönder</button>
+    </div>
+
+    <div class="eyebrow">İTİRAZSIZ HAKLAR</div>
+    <h2 style="margin-top:2px">🎟️ İtirazsız Kuponlar</h2>
+    <div class="coupon-list" id="coupons"></div>
+
+    <h2>Özel Geçmiş 🤫</h2>
+    <ul id="secretLog"></ul>
+  </div>
+</section>
+
 <section id="ayar" hidden>
   <h2>Ayarlar ⚙️</h2>
   <label>Renk teması<select id="theme"><option value="0">Pembe</option><option value="1">Mor</option><option value="2">Mavi</option><option value="3">Siyah</option></select></label>
@@ -800,7 +916,7 @@ setTimeout(hideSplash,1150);
 /* Her Tıklamada Profesyonel Mikro Kıvılcım + Hafif Ses/Titreşim */
 const sparks=['✨','💗','✦','•'];
 document.addEventListener('pointerdown',e=>{
-  const target=e.target.closest('button,.hero,.call-card,.ft-btn,.ava-wrap');
+  const target=e.target.closest('button,.hero,.call-card,.ft-btn,.ava-wrap,.flip-card');
   if(!target||e.target.closest('#pad,#touch'))return;
   if(!target.closest('nav')&&!target.hasAttribute('data-theme-dot')&&target.id!=='sfxToggle')sfx('tap');
   const count=4;
@@ -820,8 +936,23 @@ document.addEventListener('pointerdown',e=>{
 });
 $('#logoBtn').onclick=()=>{hearts();toast('💗 Seni seviyorum')};
 
-[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['ai','🤖','Asistan'],['dongu','🩸','Döngü'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['album','📷','Albüm'],['biz','🫙','Biz'],['oyun','🎨','Birlikte'],['istek','🎁','İstekler'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
-  const b=btn('',()=>{sfx('tab');document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});scrollTo({top:0,behavior:'smooth'})});
+/* Özel Sekme Kilidi */
+function lockOzel(){
+  $('#ozelLock').hidden=false;
+  $('#ozelBody').hidden=true;
+  $('#ozelPass').value='';
+}
+
+[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['ai','🤖','Asistan'],['dongu','🩸','Döngü'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['album','📷','Albüm'],['biz','🫙','Biz'],['oyun','🎨','Birlikte'],['istek','🎁','İstekler'],['ozel','🔒','Özel'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
+  const b=btn('',()=>{
+    sfx('tab');
+    if(id!=='ozel')lockOzel();
+    document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+    document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current','page');
+    b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+    scrollTo({top:0,behavior:'smooth'});
+  });
   b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');$('nav').append(b);
 });
 
@@ -1307,7 +1438,7 @@ const release=()=>{if(!held)return;clearInterval(held);held=null;seenT[me]=0;wri
 $('#touch').onpointerdown=e=>{if(!ready||held)return;e.target.setPointerCapture(e.pointerId);sfx('tap');held=setInterval(ping,1500);ping();beats()};
 $('#touch').onpointerup=$('#touch').onpointercancel=release;
 $('#touch').oncontextmenu=e=>e.preventDefault();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){release();lockOzel()}});
 setInterval(()=>{
   beats();
   const p=data.meta.party,box=$('#sync'),left=p?Math.ceil((p.at-Date.now())/1000):-999;
@@ -1332,6 +1463,98 @@ $('#cform').onsubmit=async e=>{
   e.preventDefault();const b=e.target.querySelector('button');
   if(await write('meta','card'+me,Object.fromEntries(new FormData(e.target)))){b.textContent='Kaydedildi ✓';sfx('send');toast('📇 Kartın kaydedildi')}
 };
+
+/* 🔒 ÖZEL SEKME MANTIĞI (Şifre: tako) */
+$('#ozelForm').onsubmit=e=>{
+  e.preventDefault();
+  if($('#ozelPass').value.trim().toLowerCase()==='tako'){
+    $('#ozelLock').hidden=true;
+    $('#ozelBody').hidden=false;
+    $('#ozelPass').value='';
+    sfx('heart');toast('🔓 Özel alan açıldı');
+  }else{
+    sfx('del');toast('❌ Yanlış şifre');
+    const c=$('#ozelLock');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    $('#ozelPass').value='';
+  }
+};
+$('#lockNow').onclick=()=>{lockOzel();sfx('tap');toast('🔒 Kilitlendi')};
+
+async function logSecret(text){
+  const list=[...((data.meta.secretLog||{}).items||[]),{text,by:me,t:Date.now()}].slice(-15);
+  return await write('meta','secretLog',{items:list});
+}
+
+/* 1. Ateşli Sinyaller */
+[
+  ['🔥','Bu gece plan yapma','Sana özel sürprizim var','linear-gradient(135deg,#b91c1c,#7f1d1d)'],
+  ['💋','Şu an yanımda olsan…','Seni çok özledim','linear-gradient(135deg,#be185d,#831843)'],
+  ['🚿','Duştan yeni çıktım','Bilgin olsun istedim','linear-gradient(135deg,#6d28d9,#4c1d95)'],
+  ['🌙','Bu gece bana gel','Seni bekliyorum','linear-gradient(135deg,#312e81,#1e1b4b)'],
+  ['🥂','Baş başa kalalım','Sadece ikimiz olalım','linear-gradient(135deg,#9a3412,#7c2d12)'],
+  ['🤫','Aklımdan çıkmıyorsun','Şu an seni düşünüyorum','linear-gradient(135deg,#881337,#4c0519)']
+].forEach(([ic,t,sub,c])=>{
+  const text=ic+' '+t,b=btn('',async()=>{
+    if(await logSecret(text)){sfx('send');toast('🔥 Gönderildi: '+t);notify(text)}
+  });
+  b.style.background=c;b.append(el('div',ic),t,el('small',sub));$('#hotBtns').append(b);
+});
+
+/* 2. 3D Cesaret & Fantezi Kartı */
+const deck=[
+  ['CESARET','Sevgiline şu an aklından geçen en cesur şeyi fısıldayarak sesli mesaj at.'],
+  ['SORU','Bende seni en çok etkileyen ve hiç söylemediğin küçük bir detay ne?'],
+  ['CESARET','Bir sonraki buluşmamızda ilk 5 dakika hiç konuşmadan sadece gözlerime bakıp sarıl.'],
+  ['FANTEZİ','Baş başa kalabileceğimiz hayalindeki en romantik geceyi 2 cümleyle anlat.'],
+  ['CESARET','Şu an bana sadece ikimizin anlayacağı gizli bir iltifat mesajı yaz.'],
+  ['SORU','İlk öpüşmemizde aklından geçen ilk düşünce neydi?'],
+  ['CESARET','Buluştuğumuzda 10 dakika boyunca telefonları kapatıp sadece birbirimize odaklanacağız.'],
+  ['FANTEZİ','Bir geceyi tamamen planlama hakkın olsa nereden başlardın?'],
+  ['CESARET','Bana şu an en sevdiğin fotoğrafını (veya anlık bir kare) gönder.'],
+  ['SORU','Sana dokunduğumda en çok hoşuna giden yer neresi?'],
+  ['CESARET','Bir sonraki görüşmemizde beni hiç beklemediğim bir anda öp.'],
+  ['SORU','İkimiz için gizli bir şifre kelime belirlesek ne olsun ve ne anlama gelsin?'],
+  ['CESARET','Bana 3 kelimelik, kalp ritmimi hızlandıracak bir mesaj yaz.'],
+  ['FANTEZİ','Yağmurlu bir gecede evde sadece ikimiz varız; ortamı nasıl hazırlardın?']
+];
+let curCard=null;
+function pickCard(){
+  curCard=deck[Math.floor(Math.random()*deck.length)];
+  $('#cardCat').textContent=curCard[0];
+  $('#cardTxt').textContent=curCard[1];
+  $('#flipCard').classList.add('flipped');
+  sfx('theme');
+}
+$('#flipCard').onclick=()=>{
+  if($('#flipCard').classList.contains('flipped')){$('#flipCard').classList.remove('flipped');setTimeout(pickCard,280)}
+  else pickCard();
+};
+$('#drawCard').onclick=()=>$('#flipCard').click();
+$('#sendCard').onclick=async()=>{
+  if(!curCard){toast('Önce bir kart çek 🃏');return}
+  const msg='🃏 '+curCard[0]+': '+curCard[1];
+  if(await logSecret(msg)){sfx('send');toast('💌 Kart gönderildi');notify(msg)}
+};
+
+/* 3. İtirazsız Kuponlar */
+[
+  ['👑','Bu Gece Kontrol Sende','Ne istersen o olur'],
+  ['💆‍♀️','Sınırsız Masaj Hakkı','İstediğin an, itirazsız'],
+  ['✨','Hayır Diyemeyeceğin 1 İstek','Tek şart: hemen şimdi'],
+  ['🎬','Gece Boyu Film & Sarılma','Telefonlar uçak modunda']
+].forEach(([ic,t,sub])=>{
+  const box=el('div',null,'coupon');
+  const info=el('div',null,'c-info');
+  info.append(el('div',t,'c-title'),el('small',sub));
+  const useBtn=btn('Kullan',async()=>{
+    const msg='🎟️ Kupon kullanıldı: '+ic+' '+t;
+    if(await logSecret(msg)){sfx('heart');toast('🎟️ Kupon kullanıldı!');notify(msg)}
+  });
+  useBtn.className='p';
+  box.append(el('div',ic,'c-ic'),info,useBtn);
+  $('#coupons').append(box);
+});
+
 const labels={kahve:'Kahve',beden:'Beden',yuzuk:'Yüzük',ayak:'Ayakkabı',cicek:'Çiçek'};
 let cardFor=-1;
 function extra(){
@@ -1352,6 +1575,9 @@ function extra(){
   $('#cards').replaceChildren(...[0,1].map(i=>{const c=data.meta['card'+i]||{};return row(name(i),Object.keys(labels).filter(k=>c[k]).map(k=>labels[k]+': '+c[k]).join(' · ')||'Henüz doldurulmadı')}));
   const mine=data.meta['card'+me];
   if(mine&&cardFor!==me){cardFor=me;for(const k in labels)$('#cform')[k].value=mine[k]||''}
+  const sItems=[...((data.meta.secretLog||{}).items||[])].reverse();
+  const when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#secretLog').replaceChildren(...(sItems.length?sItems.map(x=>row(x.text,name(x.by)+', '+when(x.t))):[row('Henüz kayıt yok','İlk hamleyi sen yap 🔥')]));
 }
 render=()=>{oldRender();extra()};
 </script>
