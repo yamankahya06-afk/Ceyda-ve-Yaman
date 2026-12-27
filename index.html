@@ -1177,7 +1177,6 @@ async function enableShake(){
   return true;
 }
 $('#shakeBtn').onclick=async e=>{const b=e.currentTarget,ok=await enableShake();if(ok){put('shake',1);sfx('send');toast('📳 Sallama aktif')}b.textContent=ok?'📳 Sallama açık ✓':'Hareket izni verilmedi'};
-document.addEventListener('click',()=>{if(get('shake'))enableShake()},{once:true});
 let greeted=false;
 function hello(){
   const u=firebase.auth().currentUser,c=data.clips.c5;
