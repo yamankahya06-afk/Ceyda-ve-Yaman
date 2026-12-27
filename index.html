@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bizim Köşe</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bizim Köşe">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Çiftler için ortak uygulama: birlikte geçen gün sayacı, özel günlere geri sayım, alışveriş listesi, ortak notlar, sohbet ve döngü takibi. Pembe ve mor tonlarda, telefona uygun.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9ef;--card:#fff;--ink:#3b1633;--soft:#85607a;--pink:#c72c68;--butter:#ffd66b;--line:#efcbd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#220d1e;--card:#341730;--ink:#ffe8f1;--soft:#cfa6c0;--line:#5a2d50}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#220d1e;--card:#341730;--ink:#ffe8f1;--soft:#cfa6c0;--line:#5a2d50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 100px}
+h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;margin:0;line-height:1.15}
+h1{font-size:1.6rem}h2{font-size:1.15rem;margin:20px 0 8px}
+.hero{background:var(--pink);color:#fff;border-radius:120px 120px 28px 28px;text-align:center;padding:28px 16px 20px;margin-top:12px}
+.big{font-size:5rem;font-weight:800}
+.card,li{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+li{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+li span{flex:1;white-space:pre-wrap}
+li b{color:var(--pink);white-space:nowrap}
+.done span{text-decoration:line-through;color:var(--soft)}
+small{color:var(--soft);display:block}
+input,button,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+button{font-weight:800;cursor:pointer}
+button.p{background:var(--pink);border-color:var(--pink);color:#fff}
+:focus-visible{outline:3px solid var(--butter)}
+.row{display:flex;gap:8px;margin:10px 0}.row input{flex:1}
+label{display:block;margin-bottom:10px}label input,label select{display:block;width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;padding:6px 0;font-size:.75rem}
+nav button[aria-current]{background:var(--butter);color:#3b1633}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.grid button{background:var(--pink);border:0;color:#fff;padding:16px 8px;font-size:1rem}.grid button:nth-child(even){background:#6b2a5c}
+#login[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:8px 0;border-radius:10px;min-height:52px}.cal .now{border-color:var(--pink);border-width:3px}.cal [aria-pressed=true]{background:var(--butter);color:#3b1633}
+.ring{width:220px;height:220px;border-radius:50%;background:var(--pink);color:#fff;margin:12px auto;display:grid;place-content:center;text-align:center}
+.call{display:block;text-align:center;background:#1f6b45;color:#fff;border-radius:18px;padding:14px;font-weight:800;text-decoration:none}
+nav button{min-width:0;font-size:.65rem!important}
+.me{margin-left:36px;background:var(--butter);color:#3b1633}.me small{color:#6b4a2a}
+</style>
+</head>
+<body>
+<form id="login" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px;gap:12px">
+<h1>Bizim Köşe 💘</h1><input type="email" name="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required>
+<input type="password" name="pass" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
+<button class="p">Giriş yap</button><small id="err" aria-live="polite"></small></form>
+<main>
+<h1 id="title">Bizim Köşe</h1>
+<small id="status">Bağlanıyor…</small>
+
+<section id="ev">
+<div class="hero"><div class="big" id="days">♥</div><div id="daysText">Tarihinizi Ayarlar’dan girin</div></div>
+<div class="card" id="last" style="margin-top:12px" hidden></div>
+<h2>Özel günlerimiz</h2><ul id="dates"></ul>
+<h2>Bugün nasılız?</h2><ul id="moods"></ul>
+<div class="row" id="moodBtns"></div>
+</section>
+
+<section id="sinyal" hidden><h2>Ne hissediyorsun?</h2><a class="call" id="call" hidden></a>
+<div class="grid" id="sigBtns"></div><small id="sigNote" aria-live="polite">Sinyalin, sevgilin uygulamayı açtığında görünür.</small><h2>Son sinyaller</h2><ul id="sig"></ul></section>
+
+<section id="takvim" hidden><div class="row" style="align-items:center;justify-content:space-between"><button type="button" id="prev" aria-label="Önceki ay">◀</button><h2 id="month" style="margin:0"></h2><button type="button" id="nxt" aria-label="Sonraki ay">▶</button></div>
+<div class="cal" id="cal"></div><h2 id="dayTitle"></h2>
+<form class="row" id="plan"><input placeholder="Plan ekle" aria-label="Plan" maxlength="200" required><button class="p">Ekle</button></form><ul id="plans"></ul></section>
+
+<section id="liste" hidden><h2>Alışveriş listesi</h2>
+<form class="row" data-col="shop"><input placeholder="Ne alınacak?" aria-label="Ürün" maxlength="200" required><button class="p">Ekle</button></form><ul id="shop"></ul></section>
+
+<section id="not" hidden><h2>Ortak notlar</h2>
+<form class="row" data-col="notes"><input placeholder="Bir not bırak" aria-label="Not" maxlength="500" required><button class="p">Ekle</button></form><ul id="notes"></ul></section>
+
+<section id="sohbet" hidden><h2>Sohbetimiz</h2><ul id="chat"></ul>
+<form class="row" data-col="chat"><input placeholder="Mesaj yaz" aria-label="Mesaj" maxlength="500" required><button class="p">Gönder</button></form></section>
+
+<section id="dongu" hidden><h2>Döngü takibi</h2>
+<div class="ring"><div class="big" id="ring">?</div><div id="ringSub">gün</div></div>
+<div class="card" id="cycleInfo">Henüz bilgi yok.</div>
+<div class="row"><button type="button" class="p" id="began" style="flex:1">🩸 Reglim bugün başladı</button></div>
+<h2>Geçmiş tarih gir</h2>
+<form id="cycle" style="margin-top:12px">
+<label>Son regl başlangıcı<input type="date" name="start" required></label>
+<label>Döngü uzunluğu (gün)<input type="number" name="len" min="20" max="45" value="28" required></label>
+<button class="p">Kaydet</button></form>
+<small>Tarihler yalnızca tahmindir; korunma amacıyla kullanmayın.</small></section>
+
+<section id="ayar" hidden><h2>Ayarlar</h2>
+<label>Bu telefonu kim kullanıyor?<select id="who"><option value="0">Ben</option><option value="1">Sevgilim</option></select></label>
+<form id="set">
+<label>Benim adım<input name="a" maxlength="30"></label>
+<label>Sevgilimin adı<input name="b" maxlength="30"></label>
+<label>Birlikte olduğumuz ilk gün<input type="date" name="since"></label>
+<label>Tanışma günümüz<input type="date" name="met"></label>
+<label>Benim doğum günüm<input type="date" name="ba"></label>
+<label>Onun doğum günü<input type="date" name="bb"></label>
+<label>Benim telefonum<input type="tel" name="pa" maxlength="20"></label>
+<label>Sevgilimin telefonu<input type="tel" name="pb" maxlength="20"></label>
+<button class="p">Kaydet</button></form></section>
+</main>
+<nav></nav>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let db=null,ready=false,me=get('me')===1?1:0,data={meta:{},shop:{},notes:{},chat:{},sig:{},plans:{}};
+const S=()=>data.meta.settings||{};
+const name=i=>(i?S().b:S().a)||(i?'Sevgilim':'Ben');
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
+
+[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['dongu','🌙','Döngü'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
+  const b=btn('',()=>{document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');scrollTo(0,0)});
+  b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');$('nav').append(b);
+});
+
+const fail=()=>$('#status').textContent='Kaydedilemedi. Bağlantını ve düzenleme iznini kontrol et.';
+async function write(col,id,val){
+  if(!ready)return false;
+  try{
+    if(!data[col])data[col]={};
+    if(db){const d=db.collection(col).doc(id);await(val?d.set(val):d.delete())}
+    else{val?data[col][id]=val:delete data[col][id];put('kose',data);render()}
+    return true;
+  }catch(e){fail();return false}
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const utc=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};
+const fmt=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'UTC'});
+function next(s){
+  const d=new Date(utc(s)),y=new Date(today()).getUTCFullYear();
+  let t=Date.UTC(y,d.getUTCMonth(),d.getUTCDate());
+  if(t<today())t=Date.UTC(y+1,d.getUTCMonth(),d.getUTCDate());
+  return t;
+}
+function row(main,sub,right){
+  const li=el('li'),s=el('span',main);s.append(el('small',sub));li.append(s);
+  if(right)li.append(el('b',right));return li;
+}
+const iso=t=>new Date(t).toISOString().slice(0,10);
+let view=new Date(today()),sel=iso(today());
+function extras(){
+  const s=S(),c=data.meta.cycle;
+  const sigs=Object.entries(data.sig).sort((a,b)=>b[1].t-a[1].t);
+  const when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#sig').replaceChildren(...sigs.slice(0,10).map(([,x])=>row(String(x.text),name(x.by)+', '+when(x.t))));
+  const inc=sigs.find(([,x])=>x.by!==me);
+  $('#last').hidden=!inc;
+  if(inc)$('#last').textContent='💌 '+name(inc[1].by)+': '+inc[1].text+' ('+when(inc[1].t)+')';
+  const num=String((me?s.pa:s.pb)||'').replace(/[^0-9+]/g,'');
+  $('#call').hidden=!num;
+  if(num){$('#call').href='tel:'+num;$('#call').textContent='📞 '+name(1-me)+' ara'}
+  const y=view.getUTCFullYear(),m=view.getUTCMonth();
+  $('#month').textContent=view.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+  const cells=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(d=>el('small',d));
+  for(let i=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;i;i--)cells.push(el('span'));
+  const due=c&&c.start?iso(utc(c.start)+c.len*864e5):'';
+  for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){
+    const k=iso(Date.UTC(y,m,d)),has=Object.values(data.plans).some(p=>p.date===k);
+    const b=btn('',()=>{sel=k;extras()});
+    b.append(el('div',d),el('div',(has?'💗':'')+(k===due?'🌙':'')));
+    if(k===iso(today()))b.className='now';
+    b.setAttribute('aria-pressed',k===sel);cells.push(b);
+  }
+  $('#cal').replaceChildren(...cells);
+  $('#dayTitle').textContent=fmt(utc(sel))+' planları';
+  $('#plans').replaceChildren(...Object.entries(data.plans).filter(([,p])=>p.date===sel).map(([id,p])=>{
+    const li=row(String(p.text),name(p.by));
+    const del=btn('Sil',()=>{if(del.textContent==='Sil')del.textContent='Emin misin?';else write('plans',id,null)});
+    li.append(del);return li;
+  }));
+  if(c&&c.start){
+    const n=Math.round((utc(c.start)+c.len*864e5-today())/864e5);
+    $('#ring').textContent=Math.abs(n);$('#ringSub').textContent=n<0?'gün gecikti':'gün kaldı';
+  }
+}
+$('#prev').onclick=()=>{view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()-1,1));extras()};
+$('#nxt').onclick=()=>{view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()+1,1));extras()};
+$('#plan').onsubmit=async e=>{
+  e.preventDefault();const i=e.target.querySelector('input'),text=i.value.trim();
+  if(text&&await write('plans',newId(),{text,date:sel,by:me,t:Date.now()}))i.value='';
+};
+['🚨 Regl modu: çikolata ve sıcak su','💐 Çiçek istiyorum','❤️ Seni özledim','☕ Kahve molası','🫖 Çay istiyorum','🍫 Tatlı istiyorum','🍟 Cips istiyorum','🍕 Çok acıktım','😤 Küstüm','🤗 Sarılmak istiyorum'].forEach(text=>$('#sigBtns').append(btn(text,async()=>{
+  if(await write('sig',newId(),{text,by:me,t:Date.now()}))$('#sigNote').textContent='Gönderildi: '+text;
+  else $('#sigNote').textContent='Gönderilemedi, birazdan tekrar dene.';
+})));
+$('#began').onclick=async e=>{
+  const b=e.target;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Onaylamak için tekrar dokun';return}
+  const n=new Date(),start=iso(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+  if(await write('meta','cycle',{start,len:(data.meta.cycle||{}).len||28})){b.dataset.ok='';b.textContent='Kaydedildi'}
+};
+function render(){
+  extras();
+  const s=S();
+  $('#title').textContent=s.a&&s.b?s.a+' & '+s.b:'Bizim Köşe';
+  if(s.since){const n=Math.floor((today()-utc(s.since))/864e5);$('#days').textContent=Math.max(n,0);$('#daysText').textContent='gündür birlikteyiz'}
+  const ds=[[name(0)+' doğum günü',s.ba],[name(1)+' doğum günü',s.bb],['Tanışma yıl dönümü',s.met],['İlişki yıl dönümü',s.since]]
+    .filter(x=>x[1]).map(([t,d])=>[t,next(d)]).sort((a,b)=>a[1]-b[1]);
+  $('#dates').replaceChildren(...ds.map(([t,d])=>{const n=Math.round((d-today())/864e5);return row(t,fmt(d),n?n+' gün kaldı':'Bugün! 🎉')}));
+  if(!ds.length)$('#dates').append(row('Henüz tarih yok','Ayarlar’dan ekleyin'));
+  $('#moods').replaceChildren(...[0,1].map(i=>{const m=data.meta['mood'+i];return row(name(i),m?new Date(m.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz paylaşmadı',m&&m.v)}));
+  for(const col of ['shop','notes','chat']){
+    const items=Object.entries(data[col]).sort((a,b)=>a[1].t-b[1].t);
+    if(col==='notes')items.reverse();
+    $('#'+col).replaceChildren(...items.slice(col==='chat'?-100:0).map(([id,x])=>{
+      const li=row(String(x.text),name(x.by));
+      if(col==='chat'){if(x.by===me)li.className='me';return li}
+      if(col==='shop'){if(x.done)li.className='done';li.prepend(btn(x.done?'✓':'○',()=>write(col,id,{...x,done:!x.done})))}
+      const del=btn('Sil',()=>{if(del.textContent==='Sil')del.textContent='Emin misin?';else write(col,id,null)});
+      li.append(del);return li;
+    }));
+    if(!items.length)$('#'+col).append(row('Burası henüz boş','İlk ekleyen sen ol'));
+  }
+  const c=data.meta.cycle;
+  if(c&&c.start){
+    const due=utc(c.start)+c.len*864e5,n=Math.round((due-today())/864e5);
+    $('#cycleInfo').textContent=(n>0?'Tahmini sonraki regl: '+fmt(due)+' ('+n+' gün kaldı).':n===0?'Tahmini regl günü bugün.':'Tahmini tarih '+(-n)+' gün geçti. Yeni başlangıcı girin.')+(n>0&&n<=5?' Çikolata zamanı yaklaşıyor 🍫':'');
+  }
+}
+function fill(){
+  for(const [f,v] of [[$('#set'),S()],[$('#cycle'),data.meta.cycle||{}]])
+    for(const i of f.querySelectorAll('input'))if(v[i.name]&&!f.contains(document.activeElement))i.value=v[i.name];
+}
+['🥰 Mutluyum','🥺 Özledim','😴 Yorgunum','🍔 Açım'].forEach(v=>$('#moodBtns').append(btn(v.split(' ')[0],()=>write('meta','mood'+me,{v,t:Date.now()}))));
+$('#moodBtns').querySelectorAll('button').forEach((b,i)=>{b.style.flex=1;b.setAttribute('aria-label',['Mutluyum','Özledim','Yorgunum','Açım'][i])});
+$('#who').value=me;
+$('#who').onchange=e=>{me=+e.target.value;put('me',me);render()};
+document.querySelectorAll('form[data-col]').forEach(f=>f.onsubmit=async e=>{
+  e.preventDefault();const i=f.querySelector('input'),text=i.value.trim();
+  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()}))i.value='';
+});
+for(const [sel,id] of [['#set','settings'],['#cycle','cycle']])$(sel).onsubmit=async e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+  if(v.len)v.len=+v.len;
+  const b=f.querySelector('button');
+  if(await write('meta',id,v)){b.textContent='Kaydedildi';setTimeout(()=>b.textContent='Kaydet',1500)}
+};
+firebase.initializeApp({apiKey:"AIzaSyBAq5es1w0rl0SMmJHsPnsIkf_-N6EHhMY",authDomain:"ceyda-ve-yaman.firebaseapp.com",projectId:"ceyda-ve-yaman",storageBucket:"ceyda-ve-yaman.firebasestorage.app",messagingSenderId:"16181127605",appId:"1:16181127605:web:bdce37cf988989475791fc"});
+let stops=[];
+$('#login').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;$('#err').textContent='';
+  try{await firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pass.value)}
+  catch(x){$('#err').textContent='Giriş yapılamadı. E-posta ve şifreyi kontrol et.'}
+};
+firebase.auth().onAuthStateChanged(user=>{
+  $('#login').hidden=!!user;stops.forEach(f=>f());stops=[];ready=false;
+  if(!user)return;
+  db=firebase.firestore();const seen=new Set();
+  for(const col of Object.keys(data))stops.push(db.collection(col).onSnapshot(q=>{
+    data[col]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+    seen.add(col);
+    if(seen.size===Object.keys(data).length){ready=true;$('#status').textContent='Canlı 🌸'}
+    if(col==='meta')fill();
+    render();
+  },()=>$('#status').textContent='Verilere erişilemedi. Firebase kurallarını kontrol et.'));
+});
+render();
+</script>
+</body>
+</html>
