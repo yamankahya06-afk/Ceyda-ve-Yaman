@@ -5,124 +5,489 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ceyda ve Yaman</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ceyda ve Yaman">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Çiftler için ortak uygulama: birlikte geçen gün sayacı, özel günlere geri sayım, alışveriş listesi, ortak notlar, sohbet ve döngü takibi. Pembe ve mor tonlarda, telefona uygun.">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbe9ef;--card:#fff;--ink:#3b1633;--soft:#85607a;--pink:#c72c68;--butter:#ffd66b;--line:#efcbd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#220d1e;--card:#341730;--ink:#ffe8f1;--soft:#cfa6c0;--line:#5a2d50}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#220d1e;--card:#341730;--ink:#ffe8f1;--soft:#cfa6c0;--line:#5a2d50}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:16px 16px 100px}
-h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;margin:0;line-height:1.15}
-h1{font-size:1.6rem}h2{font-size:1.15rem;margin:20px 0 8px}
-.hero{background:var(--pink);color:#fff;border-radius:120px 120px 28px 28px;text-align:center;padding:28px 16px 20px;margin-top:12px}
-.big{font-size:5rem;font-weight:800}
-.card,li{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-li{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
-li span{flex:1;white-space:pre-wrap}
-li b{color:var(--pink);white-space:nowrap}
+:root{
+  --bg:#fff5f8;
+  --card:rgba(255,255,255,.76);
+  --card-solid:#ffffff;
+  --ink:#2b1126;
+  --soft:#7c5873;
+  --pink:#e12d6f;
+  --pink2:#8c2473;
+  --butter:#ffcf56;
+  --line:rgba(225,45,111,.15);
+  --shadow:0 12px 32px rgba(156,28,84,.10);
+  --glass-border:rgba(255,255,255,.75);
+  --nav-bg:rgba(255,255,255,.82);
+  --orb1:rgba(255,94,158,.32);
+  --orb2:rgba(168,85,247,.22);
+  --orb3:rgba(255,207,86,.26);
+  --input-bg:rgba(255,255,255,.88);
+  box-sizing:border-box;
+  color-scheme:light;
+}
+:root[data-t="1"],:root[data-t="2"],:root[data-t="3"]{
+  color-scheme:dark;
+  --card:rgba(255,255,255,.07);
+  --card-solid:#1e1433;
+  --glass-border:rgba(255,255,255,.12);
+  --nav-bg:rgba(20,14,32,.78);
+  --shadow:0 16px 36px rgba(0,0,0,.38);
+  --input-bg:rgba(255,255,255,.08);
+  --orb1:rgba(225,45,111,.24);
+  --orb2:rgba(124,77,204,.28);
+  --orb3:rgba(56,189,248,.16);
+}
+:root[data-t="2"]{--pink2:#1e3a8a;--nav-bg:rgba(11,26,46,.82);--orb1:rgba(34,105,181,.32);--orb2:rgba(56,189,248,.22)}
+:root[data-t="3"]{--pink2:#5e1738;--nav-bg:rgba(14,14,18,.84);--orb1:rgba(179,50,95,.26);--orb2:rgba(88,28,135,.22)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--ink);
+  font:500 15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+  transition:background .4s ease,color .4s ease;
+}
+
+/* Hareketli Aurora Arka Plan */
+.bg-orbs{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+}
+.bg-orbs span{
+  position:absolute;border-radius:50%;filter:blur(70px);opacity:.9;
+  animation:drift 16s ease-in-out infinite alternate;
+}
+.bg-orbs span:nth-child(1){width:340px;height:340px;top:-90px;right:-80px;background:var(--orb1)}
+.bg-orbs span:nth-child(2){width:300px;height:300px;bottom:8%;left:-100px;background:var(--orb2);animation-duration:20s;animation-delay:-5s}
+.bg-orbs span:nth-child(3){width:240px;height:240px;top:42%;right:-70px;background:var(--orb3);animation-duration:18s;animation-delay:-9s}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(-26px,32px) scale(1.12)}
+  100%{transform:translate(22px,-24px) scale(.94)}
+}
+
+/* Ana Kapsayıcı */
+main{max-width:480px;margin:auto;padding:8px 16px 110px}
+h1,h2{margin:0;line-height:1.2}
+h1,#gift h1{font-family:"Pacifico",cursive;font-weight:400;letter-spacing:.3px}
+h2{
+  font-size:1.05rem;font-weight:800;letter-spacing:-.01em;
+  margin:26px 0 12px;display:flex;align-items:center;gap:8px;
+}
+small{color:var(--soft);display:block;font-size:.82rem}
+
+/* Üst Header */
+#top{
+  display:flex;gap:14px;align-items:center;
+  max-width:480px;margin:0 auto;padding:14px 18px 10px;
+}
+#top img,#face{
+  width:54px;height:54px;border-radius:50%;object-fit:cover;
+  padding:2.5px;
+  background:linear-gradient(135deg,var(--pink),var(--butter),var(--pink2));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--pink) 30%,transparent);
+  flex-shrink:0;
+}
+#top h1{
+  font-size:1.55rem;line-height:1.35;
+  background:linear-gradient(120deg,var(--pink),var(--pink2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#status{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.78rem;font-weight:600;color:var(--soft);margin-top:1px;
+}
+#status::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);
+  animation:pulseDot 2s infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}
+  70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}
+  100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+
+/* Yüzen Buzlu Cam Navigasyon */
+nav{
+  position:sticky;top:calc(8px + env(safe-area-inset-top,0px));
+  z-index:15;max-width:464px;margin:0 auto 10px;
+  display:flex;gap:6px;padding:6px;
+  overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;
+  background:var(--nav-bg);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:24px;
+  box-shadow:0 10px 28px rgba(45,10,35,.12);
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:0 0 auto;min-width:64px;scroll-snap-align:center;
+  border:0;border-radius:18px;padding:7px 10px;
+  background:transparent;color:var(--soft);
+  font-size:.7rem;font-weight:700;line-height:1.2;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:all .28s cubic-bezier(.22,1,.36,1);
+}
+nav button div{font-size:1.15rem;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+nav button[aria-current]{
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  color:#fff;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--pink) 42%,transparent);
+}
+nav button[aria-current] div{transform:scale(1.14) translateY(-1px)}
+
+/* Bölüm Geçiş Animasyonu */
+section:not([hidden]){
+  animation:sectionIn .42s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes sectionIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Kartlar & Listeler */
+.card,li{
+  background:var(--card);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--glass-border);
+  border-radius:22px;padding:14px 16px;
+  box-shadow:var(--shadow);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+li span{flex:1;white-space:pre-wrap;font-weight:600}
+li b{
+  color:var(--pink);white-space:nowrap;font-weight:800;font-size:.86rem;
+  background:color-mix(in srgb,var(--pink) 11%,transparent);
+  padding:4px 10px;border-radius:999px;
+}
+li a{color:var(--pink);font-weight:700;text-decoration:none;font-size:.88rem}
+li img{width:100%;border-radius:16px;display:block;margin-bottom:8px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.done{opacity:.65}
 .done span{text-decoration:line-through;color:var(--soft)}
-small{color:var(--soft);display:block}
-input,button,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
-button{font-weight:800;cursor:pointer}
-button.p{background:var(--pink);border-color:var(--pink);color:#fff}
-:focus-visible{outline:3px solid var(--butter)}
+
+/* Ana Fotoğraf & Kutlama Bannerı */
+#us{
+  width:142px;height:142px;border-radius:50%;object-fit:cover;
+  display:block;margin:10px auto 14px;padding:4px;
+  background:linear-gradient(135deg,var(--pink),var(--butter),var(--pink2));
+  box-shadow:0 16px 36px color-mix(in srgb,var(--pink) 34%,transparent);
+  animation:floatSoft 4.5s ease-in-out infinite;
+}
+@keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+#party{
+  margin-top:12px;text-align:center;font-weight:800;font-size:1rem;
+  background:linear-gradient(135deg,#ffe27a,#ffb84d);color:#3b1633;
+  border:0;box-shadow:0 10px 24px rgba(255,184,77,.35);
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+/* Aklımdasın Parlayan Buton */
+#think{
+  width:100%;margin-top:10px;padding:15px 18px;font-size:1.05rem;
+  position:relative;overflow:hidden;border-radius:20px;
+}
+#think::after{
+  content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:skewX(-22deg);animation:shimmer 3.8s infinite;
+}
+@keyframes shimmer{0%{left:-120%}38%,100%{left:160%}}
+
+/* Hero Gün Sayacı Kartı */
+.hero{
+  position:relative;overflow:hidden;
+  margin-top:16px;padding:34px 20px 28px;
+  border-radius:32px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,var(--pink),var(--pink2),#ff5c97);
+  background-size:200% 200%;
+  animation:gradFlow 8s ease infinite;
+  box-shadow:0 20px 42px color-mix(in srgb,var(--pink) 40%,transparent);
+  cursor:pointer;user-select:none;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.28),transparent 48%),
+             radial-gradient(circle at 85% 90%,rgba(255,207,86,.24),transparent 45%);
+  pointer-events:none;
+}
+@keyframes gradFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.big{
+  font-size:4.8rem;font-weight:800;line-height:1;letter-spacing:-.04em;
+  text-shadow:0 8px 24px rgba(0,0,0,.18);position:relative;
+}
+#daysText{
+  margin-top:8px;font-size:.98rem;font-weight:600;opacity:.92;position:relative;
+}
+
+/* Formlar, Inputlar & Butonlar */
+input,button,select,textarea{
+  font:inherit;color:var(--ink);
+  background:var(--input-bg);
+  border:1px solid var(--line);
+  border-radius:16px;padding:11px 14px;min-width:0;
+  transition:border-color .2s,box-shadow .2s,transform .15s cubic-bezier(.34,1.56,.64,1),background .2s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--pink);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--pink) 18%,transparent);
+}
+textarea{width:100%;resize:vertical}
+button{font-weight:700;cursor:pointer}
+button:active{transform:scale(.95)}
+button.p{
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  border:0;color:#fff;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--pink) 34%,transparent);
+}
+button.p:hover{filter:brightness(1.06)}
 .row{display:flex;gap:8px;margin:10px 0}.row input{flex:1}
-label{display:block;margin-bottom:10px}label input,label select{display:block;width:100%}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;border:0;padding:6px 0;font-size:.75rem}
-nav button[aria-current]{background:var(--butter);color:#3b1633}
-section[hidden]{display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.grid button{background:var(--pink);border:0;color:#fff;padding:16px 8px;font-size:1rem}.grid button:nth-child(even){background:#6b2a5c}
-#login[hidden]{display:none!important}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:8px 0;border-radius:10px;min-height:52px}.cal .now{border-color:var(--pink);border-width:3px}.cal [aria-pressed=true]{background:var(--butter);color:#3b1633}
-.ring{width:220px;height:220px;border-radius:50%;background:var(--pink);color:#fff;margin:12px auto;display:grid;place-content:center;text-align:center}
-.call{display:block;text-align:center;background:#1f6b45;color:#fff;border-radius:18px;padding:14px;font-weight:800;text-decoration:none}
-nav button{min-width:0;font-size:.65rem!important}
-nav{overflow-x:auto}nav button{flex:1 0 66px!important}
-li img{width:100%;border-radius:12px;display:block}textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;width:100%}
-#gift{position:fixed;inset:0;z-index:30;background:var(--pink);color:#fff;overflow:auto;padding:60px 24px;text-align:center;white-space:pre-wrap}#gift[hidden]{display:none}
-#gift i{position:fixed;top:-40px;font-style:normal;font-size:28px;animation:fall 5s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(110vh)}}
-.me{margin-left:36px;background:var(--butter);color:#3b1633}.me small{color:#6b4a2a}
-body{font-family:Quicksand,system-ui,sans-serif;font-weight:500;background-image:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--pink) 22%,transparent),transparent 45%),radial-gradient(circle at 0 70%,color-mix(in srgb,var(--butter) 14%,transparent),transparent 40%);background-attachment:fixed;min-height:100vh}
-h1,#gift h1{font-family:Pacifico,cursive;font-weight:400;line-height:1.5}main>h1{text-align:center;font-size:2rem;color:var(--pink)}#status{text-align:center}
-h2,.big{font-family:Quicksand,system-ui,sans-serif;font-weight:700}h2{margin:26px 0 10px}
-.card,li{border-width:1px;border-radius:22px;box-shadow:0 6px 18px rgb(80 10 50/.09)}
-input,button,select,textarea{border-width:1px;border-radius:999px}textarea,.grid button,.cal button{border-radius:18px}
-button{font-weight:700;transition:transform .12s}button:active{transform:scale(.95)}
-button.p,.hero,.ring,.grid button{background:linear-gradient(145deg,var(--pink),color-mix(in srgb,var(--pink) 60%,#5b1a6e))}button.p,.ring,.grid button{box-shadow:0 8px 18px color-mix(in srgb,var(--pink) 35%,transparent)}
-.hero{border-radius:110px 110px 36px 36px;box-shadow:0 14px 30px color-mix(in srgb,var(--pink) 35%,transparent)}
-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 24px rgb(0 0 0/.18);scrollbar-width:none}nav button{box-shadow:none}
-section:not([hidden]){animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-:root:root{color-scheme:light;--bg:#fdeef4;--card:#fff;--ink:#3b1633;--soft:#85607a;--line:#f3cddd}
-#status{text-align:left}
-main{padding-top:0}nav{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;left:0;right:0;z-index:9;gap:6px;margin:0 8px;background:var(--card)}
-nav button{font-size:.72rem!important;border-radius:18px;background:color-mix(in srgb,var(--pink) 10%,var(--card))}nav button[aria-current]{background:var(--pink);color:#fff}
-#top{display:flex;gap:12px;align-items:center;max-width:480px;margin:auto;padding:12px 16px}#top img,#face{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--pink)}#top h1{font-size:1.5rem;color:var(--pink)}
-.grid button{padding:18px 8px;font-size:1rem;border-radius:22px}.grid button div{font-size:2rem}.grid small{color:#fff;opacity:.85;font-weight:500}.grid button:first-child{grid-column:1/-1}
-.ai{background:#2a1424;color:#fff;border-radius:24px;padding:14px;display:flex;gap:12px;align-items:center}.ai small{color:#9fe0b4}
+label{display:block;margin-bottom:12px;font-size:.88rem;font-weight:700;color:var(--soft)}
+label input,label select{display:block;width:100%;margin-top:5px;color:var(--ink)}
+
+/* Ruh Hali Butonları */
+#moodBtns button{
+  padding:12px 6px;font-size:1.45rem;border-radius:18px;
+  background:var(--card);border:1px solid var(--glass-border);
+  box-shadow:var(--shadow);
+}
+#moodBtns button:hover{transform:translateY(-3px)}
+
+/* Sinyal Grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.grid button{
+  position:relative;overflow:hidden;border:0;color:#fff;
+  padding:20px 12px;border-radius:24px;font-size:.96rem;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  box-shadow:0 12px 24px rgba(0,0,0,.16);
+}
+.grid button::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 55%);
+  pointer-events:none;
+}
+.grid button:first-child{grid-column:1/-1;padding:22px 14px}
+.grid button div{font-size:2.1rem;margin-bottom:2px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.grid button:hover div{transform:scale(1.16) rotate(-4deg)}
+.grid small{color:rgba(255,255,255,.88);font-weight:500;font-size:.78rem}
+
+.call{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;
+  border-radius:18px;padding:14px;font-weight:800;text-decoration:none;
+  box-shadow:0 10px 22px rgba(22,163,74,.28);
+}
+
+/* Sohbet Balonları */
+#chat{gap:8px}
+#chat li{
+  max-width:86%;border-radius:20px 20px 20px 6px;
+  padding:11px 14px;
+}
+#chat li.me{
+  margin-left:auto;border-radius:20px 20px 6px 20px;
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  color:#fff;border:0;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--pink) 30%,transparent);
+}
+#chat li.me small{color:rgba(255,255,255,.78)}
+#chat li.me button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:6px 10px;font-size:.78rem}
+
+/* Dijital Yaman AI Kartı */
+.ai{
+  background:linear-gradient(135deg,#1f1028,#36163c);
+  color:#fff;border-radius:24px;padding:16px;
+  display:flex;gap:14px;align-items:center;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 14px 32px rgba(31,16,40,.28);
+}
+.ai small{color:#6ee7b7;font-weight:700}
+
+/* Takvim */
+.cal{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;
+  background:var(--card);backdrop-filter:blur(16px);
+  padding:12px;border-radius:24px;border:1px solid var(--glass-border);
+  box-shadow:var(--shadow);
+}
+.cal small{font-weight:800;padding-bottom:4px;font-size:.74rem}
+.cal button{
+  padding:6px 0;border-radius:14px;min-height:48px;border:1px solid transparent;
+  background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:.86rem;
+}
+.cal .now{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 10%,transparent)}
+.cal [aria-pressed="true"]{
+  background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;
+  box-shadow:0 6px 14px color-mix(in srgb,var(--pink) 35%,transparent);
+}
+
+/* Döngü Halkası */
+.ring{
+  width:210px;height:210px;border-radius:50%;
+  background:linear-gradient(145deg,var(--pink),var(--pink2));
+  color:#fff;margin:18px auto 22px;
+  display:grid;place-content:center;text-align:center;
+  box-shadow:0 16px 36px color-mix(in srgb,var(--pink) 42%,transparent),0 0 0 10px color-mix(in srgb,var(--pink) 12%,transparent);
+  animation:ringGlow 3.2s ease-in-out infinite;
+}
+@keyframes ringGlow{
+  0%,100%{box-shadow:0 16px 36px color-mix(in srgb,var(--pink) 40%,transparent),0 0 0 8px color-mix(in srgb,var(--pink) 12%,transparent)}
+  50%{box-shadow:0 18px 42px color-mix(in srgb,var(--pink) 55%,transparent),0 0 0 18px color-mix(in srgb,var(--pink) 6%,transparent)}
+}
+
+/* Canlı Tuval & Eş Zamanlı Dokunuş */
+.pad{
+  display:block;width:100%;aspect-ratio:1;background:#fff;
+  border:2px solid var(--glass-border);border-radius:26px;
+  box-shadow:var(--shadow);
+}
+#pad{touch-action:none}
+#pen{flex:none!important;padding:4px;border-radius:14px}
+
+#touch{
+  width:100%;height:190px;font-size:4rem;border-radius:28px;
+  background:var(--card);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);box-shadow:var(--shadow);
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  position:relative;overflow:hidden;
+}
+#touch small{font-size:.9rem;font-weight:700}
+#touch.both{
+  background:linear-gradient(135deg,var(--pink),#ff3d7f,var(--pink2));
+  color:#fff;border:0;
+  animation:beatPulse 1s infinite;
+}
+#touch.both small{color:rgba(255,255,255,.92)}
+@keyframes beatPulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,61,127,.65)}
+  20%{transform:scale(1.04);box-shadow:0 0 0 18px rgba(255,61,127,0)}
+  40%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,61,127,.5)}
+  60%{transform:scale(1.06);box-shadow:0 0 0 28px rgba(255,61,127,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,61,127,0)}
+}
+
+#mform input,#wform input,#cform input{width:100%}
+#cform input{margin-bottom:8px}
+#mform button,#wform button,#cform button{width:100%;margin-top:6px}
+
+/* Giriş Ekranı */
+#login{
+  position:fixed;inset:0;z-index:25;
+  background:var(--bg);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:24px;
+}
+#login .login-box{
+  width:100%;max-width:380px;margin:auto;
+  background:var(--card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border);border-radius:30px;
+  padding:32px 24px;box-shadow:0 24px 54px rgba(156,28,84,.16);
+  display:flex;flex-direction:column;gap:12px;text-align:center;
+}
+#login h1{
+  font-size:2rem;margin-bottom:6px;
+  background:linear-gradient(120deg,var(--pink),var(--pink2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* Sürpriz Mektup & Hoş Geldin Ekranı */
+#gift{
+  position:fixed;inset:0;z-index:35;
+  background:linear-gradient(155deg,var(--pink),var(--pink2));
+  color:#fff;overflow:auto;padding:64px 24px;text-align:center;white-space:pre-wrap;
+}
+#gift p{max-width:440px;margin:20px auto;font-size:1.08rem;line-height:1.7}
+#gift button{background:#fff;color:var(--pink);border:0;padding:12px 28px;border-radius:999px;margin-top:12px}
+#gift i{position:fixed;top:-40px;font-style:normal;font-size:28px;animation:fall 5s linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+#hello{
+  position:fixed;inset:0;z-index:40;border:0;border-radius:0;color:#fff;
+  font:700 4.5rem "Plus Jakarta Sans",sans-serif;
+  background:linear-gradient(155deg,#e12d6f,#6d1f6a);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+}
+#hello span{font-size:1.35rem;line-height:1.5;font-weight:700}
+#hello:active{transform:none}
+
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
-#hello{position:fixed;inset:0;z-index:40;border:0;border-radius:0;color:#fff;font:700 1.4rem Quicksand,sans-serif;background:linear-gradient(160deg,#e0447f,#6d1f6a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:4rem}
-#hello span{font-size:1.4rem}#hello[hidden]{display:none}#hello:active{transform:none}
 [hidden]{display:none!important}
-.pad{display:block;width:100%;aspect-ratio:1;background:#fff;border:2px solid var(--line);border-radius:22px}#pad{touch-action:none}
-#touch{width:100%;height:180px;font-size:4rem;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#touch.both{background:var(--pink);animation:beat 1s infinite}@keyframes beat{15%,45%{transform:scale(1.06)}30%{transform:scale(1)}}
-#mform input,#wform input,#cform input{width:100%}#cform input{margin-bottom:8px}li a{color:var(--pink);font-weight:700}
-#touch small{font-size:1rem}#pen{flex:none!important}#mform button{width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<form id="login" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px;gap:12px">
-<h1>Ceyda ve Yaman 💘</h1><input type="email" name="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required>
-<input type="password" name="pass" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
-<button class="p">Giriş yap</button><small id="err" aria-live="polite"></small></form>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<form id="login" hidden>
+  <div class="login-box">
+    <h1>Ceyda & Yaman 💘</h1>
+    <small style="margin-bottom:8px">Sadece ikimizin özel köşesi</small>
+    <input type="email" name="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required>
+    <input type="password" name="pass" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
+    <button class="p" style="padding:13px;margin-top:4px">Giriş yap</button>
+    <small id="err" aria-live="polite" style="color:var(--pink)"></small>
+  </div>
+</form>
+
 <header id="top"><img id="ava" alt="" src="icon.png"><div><h1 id="title">Bizim Köşe</h1><small id="status">Bağlanıyor…</small></div></header>
 <nav></nav>
 <main>
 
 <section id="ev">
-<img id="us" alt="İkimiz" hidden style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--pink);display:block;margin:12px auto 0">
-<div class="card" id="party" hidden style="margin-top:12px;background:var(--butter);color:#3b1633;text-align:center;font-weight:800;font-size:1.2rem"></div>
-<button type="button" class="p" id="think" style="width:100%;margin-top:12px;font-size:1.1rem">💭 Aklımdasın</button><small id="thinkState" aria-live="polite"></small>
+<img id="us" alt="İkimiz" hidden>
+<div class="card" id="party" hidden></div>
+<button type="button" class="p" id="think">💭 Aklımdasın</button><small id="thinkState" aria-live="polite" style="text-align:center;margin-top:4px"></small>
 <div class="hero"><div class="big" id="days">♥</div><div id="daysText">Tarihinizi Ayarlar’dan girin</div></div>
-<div class="card" id="last" style="margin-top:12px" hidden></div>
+<div class="card" id="last" style="margin-top:14px" hidden></div>
 <h2>Neredeyiz? 📍</h2><ul id="locs"></ul><div class="row"><button type="button" class="p" id="shareLoc" style="flex:1">Konumumu paylaş</button><button type="button" id="dropLoc">Kaldır</button></div><small id="locState" aria-live="polite">Yalnızca butona bastığında paylaşılır.</small>
-<h2>Son çizimimiz 🎨</h2><canvas class="pad" id="peek" width="1000" height="1000" style="max-width:220px;margin:auto"></canvas>
-<h2>Özel günlerimiz</h2><ul id="dates"></ul>
-<h2>Bugün nasılız?</h2><ul id="moods"></ul>
+<h2>Son çizimimiz 🎨</h2><canvas class="pad" id="peek" width="1000" height="1000" style="max-width:230px;margin:auto"></canvas>
+<h2>Özel günlerimiz ✨</h2><ul id="dates"></ul>
+<h2>Bugün nasılız? 💭</h2><ul id="moods"></ul>
 <div class="row" id="moodBtns"></div>
 </section>
 
-<section id="ai" hidden><div class="ai" style="margin-top:14px"><img id="face" alt="" src="icon.png"><div><small>● Hazır · yapay zeka</small><h2 style="margin:0">Dijital Yaman 🤖</h2></div></div>
-<label style="margin:10px 0"><select id="voice" aria-label="Sesli okuma"><option value="0">Sadece yazsın</option><option value="1">🔊 Cevapları sesli okusun</option></select></label>
+<section id="ai" hidden><div class="ai" style="margin-top:10px"><img id="face" alt="" src="icon.png"><div><small>● Hazır · yapay zeka</small><h2 style="margin:2px 0 0;color:#fff">Dijital Yaman 🤖</h2></div></div>
+<label style="margin:12px 0"><select id="voice" aria-label="Sesli okuma"><option value="0">Sadece yazsın</option><option value="1">🔊 Cevapları sesli okusun</option></select></label>
 <ul id="aiLog"></ul><form class="row" id="aiForm"><input placeholder="Bir şey yaz" aria-label="Asistana mesaj" maxlength="500" required><button class="p">Gönder</button></form><small>Bu Yaman değil, bir yapay zeka. Yazdıkların cevap için Cloudflare’e gider.</small></section>
 
-<section id="sinyal" hidden><h2>Ne hissediyorsun?</h2><a class="call" id="call" hidden></a><a class="call" id="ft" hidden style="margin-top:8px"></a>
+<section id="sinyal" hidden><h2>Ne hissediyorsun? 💘</h2><a class="call" id="call" hidden></a><a class="call" id="ft" hidden style="margin-top:8px"></a>
 <div class="grid" id="sigBtns"></div><small id="sigNote" aria-live="polite">Bildirim kurulduysa sevgilinin telefonuna da gider.</small><h2>Son sinyaller</h2><ul id="sig"></ul></section>
 
 <section id="takvim" hidden><div class="row" style="align-items:center;justify-content:space-between"><button type="button" id="prev" aria-label="Önceki ay">◀</button><h2 id="month" style="margin:0"></h2><button type="button" id="nxt" aria-label="Sonraki ay">▶</button></div>
 <div class="cal" id="cal"></div><h2 id="dayTitle"></h2>
 <form class="row" id="plan"><input placeholder="Plan ekle" aria-label="Plan" maxlength="200" required><button class="p">Ekle</button></form><ul id="plans"></ul></section>
 
-<section id="liste" hidden><h2>Alışveriş listesi</h2>
+<section id="liste" hidden><h2>Alışveriş listesi 🛒</h2>
 <form class="row" data-col="shop"><input placeholder="Ne alınacak?" aria-label="Ürün" maxlength="200" required><button class="p">Ekle</button></form><ul id="shop"></ul></section>
 
-<section id="not" hidden><h2>Ortak notlar</h2>
+<section id="not" hidden><h2>Ortak notlar 📝</h2>
 <form class="row" data-col="notes"><input placeholder="Bir not bırak" aria-label="Not" maxlength="500" required><button class="p">Ekle</button></form><ul id="notes"></ul></section>
 
-<section id="sohbet" hidden><h2>Sohbetimiz</h2><ul id="chat"></ul>
+<section id="sohbet" hidden><h2>Sohbetimiz 💬</h2><ul id="chat"></ul>
 <div class="row"><button type="button" id="mic" style="flex:1">🎤 Sesli mesaj kaydet</button></div>
 <form class="row" data-col="chat"><input placeholder="Mesaj yaz" aria-label="Mesaj" maxlength="500" required><button class="p">Gönder</button></form></section>
 
-<section id="dongu" hidden><h2>Döngü takibi</h2>
+<section id="dongu" hidden><h2>Döngü takibi 🌙</h2>
 <div class="ring"><div class="big" id="ring">?</div><div id="ringSub">gün</div></div>
 <div class="card" id="cycleInfo">Henüz bilgi yok.</div>
 <div class="row"><button type="button" class="p" id="began" style="flex:1">🩸 Reglim bugün başladı</button></div>
@@ -130,37 +495,37 @@ nav button{font-size:.72rem!important;border-radius:18px;background:color-mix(in
 <form id="cycle" style="margin-top:12px">
 <label>Son regl başlangıcı<input type="date" name="start" required></label>
 <label>Döngü uzunluğu (gün)<input type="number" name="len" min="20" max="45" value="28" required></label>
-<button class="p">Kaydet</button></form>
-<small>Tarihler yalnızca tahmindir; korunma amacıyla kullanmayın.</small></section>
+<button class="p" style="width:100%">Kaydet</button></form>
+<small style="margin-top:8px">Tarihler yalnızca tahmindir; korunma amacıyla kullanmayın.</small></section>
 
-<section id="album" hidden><h2>Anı albümümüz</h2><input id="cap" placeholder="Fotoğrafa not (isteğe bağlı)" aria-label="Fotoğraf notu" maxlength="200" style="width:100%">
-<label style="margin-top:8px">Fotoğraf ekle<input type="file" id="photo" accept="image/*"></label><small id="photoState" aria-live="polite"></small><ul id="photos"></ul></section>
+<section id="album" hidden><h2>Anı albümümüz 📷</h2><input id="cap" placeholder="Fotoğrafa not (isteğe bağlı)" aria-label="Fotoğraf notu" maxlength="200" style="width:100%">
+<label style="margin-top:10px">Fotoğraf ekle<input type="file" id="photo" accept="image/*"></label><small id="photoState" aria-live="polite"></small><ul id="photos" style="margin-top:12px"></ul></section>
 
-<section id="biz" hidden><h2>Sesimden 🎙️</h2><small id="clipState" aria-live="polite">Dinlemek için ▶ tuşuna bas.</small><ul id="clips"></ul><h2>Seni neden seviyorum?</h2><div class="card" id="today"></div>
-<form class="row" data-col="why"><input placeholder="Bir sebep yaz" aria-label="Sebep" maxlength="300" required><button class="p">Ekle</button></form><small>Her gün sevgiline senin sebeplerinden biri görünür.</small><ul id="why"></ul>
-<h2>Yapılacaklarımız</h2><form class="row" data-col="todo"><input placeholder="Yer, film, plan…" aria-label="Plan" maxlength="200" required><button class="p">Ekle</button></form><ul id="todo"></ul></section>
+<section id="biz" hidden><h2>Sesimden 🎙️</h2><small id="clipState" aria-live="polite" style="margin-bottom:8px">Dinlemek için ▶ tuşuna bas.</small><ul id="clips"></ul><h2>Seni neden seviyorum? 💗</h2><div class="card" id="today" style="font-weight:700"></div>
+<form class="row" data-col="why"><input placeholder="Bir sebep yaz" aria-label="Sebep" maxlength="300" required><button class="p">Ekle</button></form><small style="margin-bottom:8px">Her gün sevgiline senin sebeplerinden biri görünür.</small><ul id="why"></ul>
+<h2>Yapılacaklarımız ✨</h2><form class="row" data-col="todo"><input placeholder="Yer, film, plan…" aria-label="Plan" maxlength="200" required><button class="p">Ekle</button></form><ul id="todo"></ul></section>
 
 <section id="oyun" hidden><h2>Canlı tuval 🎨</h2><canvas class="pad" id="pad" width="1000" height="1000" aria-label="Çizim alanı"></canvas>
-<div class="row"><input type="color" id="pen" value="#c72c68" aria-label="Kalem rengi" style="width:70px;height:44px"><button type="button" id="wipe" style="flex:1">Tuvali temizle</button></div>
+<div class="row"><input type="color" id="pen" value="#e12d6f" aria-label="Kalem rengi" style="width:64px;height:46px"><button type="button" id="wipe" style="flex:1">Tuvali temizle</button></div>
 <h2>Eş zamanlı dokunuş 💞</h2><button type="button" id="touch">🤍<small>İkiniz de basılı tutun</small></button>
-<h2>Birlikte dinleyelim 🎧</h2><ul id="music"></ul><form id="mform"><input name="song" placeholder="Şu an dinlediğim" aria-label="Şarkı adı" maxlength="100" required><input name="url" type="url" placeholder="Bağlantı (isteğe bağlı)" aria-label="Şarkı bağlantısı" style="margin:8px 0"><button class="p">Paylaş</button></form>
-<div class="card" id="sync" hidden style="margin-top:10px"></div></section>
+<h2>Birlikte dinleyelim 🎧</h2><ul id="music" style="margin-bottom:10px"></ul><form id="mform"><input name="song" placeholder="Şu an dinlediğim" aria-label="Şarkı adı" maxlength="100" required><input name="url" type="url" placeholder="Bağlantı (isteğe bağlı)" aria-label="Şarkı bağlantısı" style="margin:8px 0"><button class="p">Paylaş</button></form>
+<div class="card" id="sync" hidden style="margin-top:10px;text-align:center;font-weight:700"></div></section>
 
-<section id="istek" hidden><h2>İstek listemiz 🎁</h2><form id="wform"><input name="text" placeholder="Bunu çok beğendim…" aria-label="İstek" maxlength="200" required><input name="url" type="url" placeholder="Link (isteğe bağlı)" aria-label="Link" style="margin:8px 0"><label>Fotoğraf<input type="file" name="img" accept="image/*"></label><button class="p">Ekle</button></form><ul id="wish"></ul>
-<h2>Bizi tanı kartı 📇</h2><ul id="cards"></ul><form id="cform"><input name="kahve" placeholder="Kahvem (süt, şeker)" aria-label="Kahve"><input name="beden" placeholder="Kıyafet bedenim" aria-label="Beden"><input name="yuzuk" placeholder="Yüzük ölçüm" aria-label="Yüzük"><input name="ayak" placeholder="Ayakkabı numaram" aria-label="Ayakkabı"><input name="cicek" placeholder="En sevdiğim çiçek" aria-label="Çiçek"><button class="p">Kartımı kaydet</button></form></section>
+<section id="istek" hidden><h2>İstek listemiz 🎁</h2><form id="wform" class="card" style="margin-bottom:14px"><input name="text" placeholder="Bunu çok beğendim…" aria-label="İstek" maxlength="200" required><input name="url" type="url" placeholder="Link (isteğe bağlı)" aria-label="Link" style="margin:8px 0"><label>Fotoğraf<input type="file" name="img" accept="image/*"></label><button class="p">Ekle</button></form><ul id="wish"></ul>
+<h2>Bizi tanı kartı 📇</h2><ul id="cards" style="margin-bottom:12px"></ul><form id="cform" class="card"><input name="kahve" placeholder="Kahvem (süt, şeker)" aria-label="Kahve"><input name="beden" placeholder="Kıyafet bedenim" aria-label="Beden"><input name="yuzuk" placeholder="Yüzük ölçüm" aria-label="Yüzük"><input name="ayak" placeholder="Ayakkabı numaram" aria-label="Ayakkabı"><input name="cicek" placeholder="En sevdiğim çiçek" aria-label="Çiçek"><button class="p">Kartımı kaydet</button></form></section>
 
-<section id="ayar" hidden><h2>Ayarlar</h2>
-<label>Renk teması<select id="theme"><option value="0">Pembe</option><option value="1">Mor</option><option value="2">Mavi</option><option value="3">Siyah</option></select></label>
-<div id="aiBox" class="card" style="margin-bottom:12px" hidden><b>Dijital Yaman’a kendini anlat</b><textarea id="about" rows="4" maxlength="2000" placeholder="Nasıl konuşursun, ona nasıl seslenirsin, neleri seversin…" aria-label="Asistana notlar"></textarea><button type="button" class="p" id="saveAbout">Kaydet</button></div>
-<div id="giftBox" class="card" style="margin-bottom:12px" hidden><b>Doğum günü mektubu</b><small id="giftState" aria-live="polite">Ceyda’ya yalnızca doğum gününde açılır.</small>
-<textarea id="letter" rows="5" maxlength="3000" aria-label="Mektup"></textarea><div class="row"><button type="button" class="p" id="saveLetter">Kaydet</button><button type="button" id="preview">Önizle</button></div></div>
+<section id="ayar" hidden><h2>Ayarlar ⚙️</h2>
+<label>Renk teması<select id="theme"><option value="0">Pembe (Gül Kuvars)</option><option value="1">Mor (Gece Ametist)</option><option value="2">Mavi (Okyanus)</option><option value="3">Siyah (Kadife)</option></select></label>
+<div id="aiBox" class="card" style="margin-bottom:12px" hidden><b>Dijital Yaman’a kendini anlat</b><textarea id="about" rows="4" maxlength="2000" style="margin:8px 0" placeholder="Nasıl konuşursun, ona nasıl seslenirsin, neleri seversin…" aria-label="Asistana notlar"></textarea><button type="button" class="p" id="saveAbout">Kaydet</button></div>
+<div id="giftBox" class="card" style="margin-bottom:12px" hidden><b>Doğum günü mektubu</b><small id="giftState" aria-live="polite" style="margin:4px 0 8px">Ceyda’ya yalnızca doğum gününde açılır.</small>
+<textarea id="letter" rows="5" maxlength="3000" aria-label="Mektup"></textarea><div class="row"><button type="button" class="p" id="saveLetter" style="flex:1">Kaydet</button><button type="button" id="preview">Önizle</button></div></div>
 <label>Bu telefonu kim kullanıyor?<select id="who"><option value="0">Ben</option><option value="1">Sevgilim</option></select></label>
-<div class="card" style="margin-bottom:12px"><b>Bildirimler</b><small id="pushState" aria-live="polite">Kapalıysa aşağıdan aç.</small>
+<div class="card" style="margin-bottom:14px"><b>Bildirimler 🔔</b><small id="pushState" aria-live="polite" style="margin-top:4px">Kapalıysa aşağıdan aç.</small>
 <div class="row"><input id="url" type="url" placeholder="Sunucu adresi (https://…workers.dev)" aria-label="Sunucu adresi"><button type="button" id="saveUrl">Kaydet</button></div>
-<button type="button" class="p" id="push">Bu telefonda bildirimleri aç</button></div>
+<button type="button" class="p" id="push" style="width:100%">Bu telefonda bildirimleri aç</button></div>
 <label>Ana ekran fotoğrafımız<input type="file" id="usFile" accept="image/*"></label><small id="usState" aria-live="polite"></small>
 <div class="row"><button type="button" id="shakeBtn" style="flex:1">📳 Sallayınca kalp çıksın</button></div>
-<form id="set">
+<form id="set" class="card" style="margin-top:14px">
 <label>Benim adım<input name="a" maxlength="30"></label>
 <label>Sevgilimin adı<input name="b" maxlength="30"></label>
 <label>Birlikte olduğumuz ilk gün<input type="date" name="since"></label>
@@ -169,7 +534,7 @@ nav button{font-size:.72rem!important;border-radius:18px;background:color-mix(in
 <label>Onun doğum günü<input type="date" name="bb"></label>
 <label>Benim telefonum<input type="tel" name="pa" maxlength="20"></label>
 <label>Sevgilimin telefonu<input type="tel" name="pb" maxlength="20"></label>
-<button class="p">Kaydet</button></form></section>
+<button class="p" style="width:100%">Kaydet</button></form></section>
 </main>
 <div id="gift" hidden></div>
 <button type="button" id="hello" hidden>💌<span>Sana bir şey söyleyeceğim<br>Dokun</span></button>
@@ -188,7 +553,7 @@ const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textCo
 const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
 
 [['ev','🏠','Evimiz'],['ai','🤖','Asistan'],['sinyal','💘','Sinyal'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['sohbet','💬','Sohbet'],['album','📷','Albüm'],['biz','🫙','Biz'],['oyun','🎨','Birlikte'],['istek','🎁','İstekler'],['dongu','🌙','Döngü'],['ayar','⚙️','Ayarlar']].forEach(([id,ic,t],i)=>{
-  const b=btn('',()=>{document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');scrollTo(0,0)});
+  const b=btn('',()=>{document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});scrollTo({top:0,behavior:'smooth'})});
   b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');$('nav').append(b);
 });
 
@@ -261,7 +626,7 @@ $('#plan').onsubmit=async e=>{
   e.preventDefault();const i=e.target.querySelector('input'),text=i.value.trim();
   if(text&&await write('plans',newId(),{text,date:sel,by:me,t:Date.now()}))i.value='';
 };
-[['🚨','Regl modu','Çikolata ve sıcak su!','#8e1f4d'],['💐','Çiçek istiyorum','Acil çiçek lazım','#c93a6b'],['☕','Kahve molası','Hadi kahve içelim','#4a2c24'],['❤️','Seni özledim','Bir öpücük gönder','#7c1f52'],['🍫','Tatlı istiyorum','Tatlı krizi!','#6b3318'],['🫖','Çay istiyorum','Çay molası yapalım','#a5492f'],['🍟','Cips istiyorum','Atıştırmalık vakti','#b5761f'],['🍕','Çok acıktım','Acil yemek lazım','#a63d2a'],['😤','Küstüm','Barışma operasyonu!','#2b3a8c'],['🤗','Sarılmak istiyorum','Hemen gel','#6a3fa0'],['🫧','Sakinleşmem lazım','1 saat sonra konuşalım','#2f6f7a'],['🕊️','Barışalım','Sarılmaya hazırım','#3d7a4f'],['🔋','Şarjım bitiyor','Ulaşamazsan merak etme','#555a66']].forEach(([ic,t,sub,c])=>{
+[['🚨','Regl modu','Çikolata ve sıcak su!','linear-gradient(135deg,#b91c5c,#7a1540)'],['💐','Çiçek istiyorum','Acil çiçek lazım','linear-gradient(135deg,#ec4899,#be185d)'],['☕','Kahve molası','Hadi kahve içelim','linear-gradient(135deg,#78350f,#451a03)'],['❤️','Seni özledim','Bir öpücük gönder','linear-gradient(135deg,#e11d48,#881337)'],['🍫','Tatlı istiyorum','Tatlı krizi!','linear-gradient(135deg,#92400e,#5c280b)'],['🫖','Çay istiyorum','Çay molası yapalım','linear-gradient(135deg,#c2410c,#7c2d12)'],['🍟','Cips istiyorum','Atıştırmalık vakti','linear-gradient(135deg,#d97706,#92400e)'],['🍕','Çok acıktım','Acil yemek lazım','linear-gradient(135deg,#dc2626,#991b1b)'],['😤','Küstüm','Barışma operasyonu!','linear-gradient(135deg,#4338ca,#1e1b4b)'],['🤗','Sarılmak istiyorum','Hemen gel','linear-gradient(135deg,#7c3aed,#4c1d95)'],['🫧','Sakinleşmem lazım','1 saat sonra konuşalım','linear-gradient(135deg,#0d9488,#115e59)'],['🕊️','Barışalım','Sarılmaya hazırım','linear-gradient(135deg,#16a34a,#14532d)'],['🔋','Şarjım bitiyor','Ulaşamazsan merak etme','linear-gradient(135deg,#475569,#1e293b)']].forEach(([ic,t,sub,c])=>{
   const text=ic+' '+t,b=btn('',async()=>{
     if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#sigNote').textContent='Gönderildi: '+text;notify(text)}
     else $('#sigNote').textContent='Gönderilemedi, tekrar dene.';
@@ -314,9 +679,10 @@ function more(){
   $('#why').replaceChildren(...why.filter(([,x])=>x.by===me).map(([id,x])=>{const li=row(String(x.text),'Senin yazdığın');li.append(delBtn('why',id));return li}));
 }
 function theme(n){
-  const t=[null,['#1a1030','#2a1c4a','#453270','#7c4dcc'],['#0b1a2e','#152a47','#29486e','#2269b5'],['#0c0c0e','#1b1b1f','#35353c','#b3325f']][n];
+  document.documentElement.dataset.t=n;
+  const t=[null,['#120b24','rgba(255,255,255,.07)','rgba(167,139,250,.22)','#9353d3'],['#081426','rgba(255,255,255,.07)','rgba(96,165,250,.22)','#2563eb'],['#09090b','rgba(255,255,255,.06)','rgba(255,255,255,.12)','#d93870']][n];
   ['--bg','--card','--line','--pink'].forEach((k,i)=>t?document.documentElement.style.setProperty(k,t[i]):document.documentElement.style.removeProperty(k));
-  if(t){document.documentElement.style.setProperty('--ink','#f6f0ff');document.documentElement.style.setProperty('--soft','#b9aecb')}
+  if(t){document.documentElement.style.setProperty('--ink','#f8f4ff');document.documentElement.style.setProperty('--soft','#b6aacb')}
   else{document.documentElement.style.removeProperty('--ink');document.documentElement.style.removeProperty('--soft')}
 }
 $('#theme').value=get('theme')||0;theme(get('theme')||0);
@@ -351,7 +717,7 @@ $('#usFile').onchange=async e=>{
 };
 $('#think').onclick=async()=>{
   const text='💭 Aklımdasın';
-  if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#thinkState').textContent='Gönderildi 💗';notify(text)}
+  if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#thinkState').textContent='Gönderildi 💗';hearts();notify(text)}
   else $('#thinkState').textContent='Gönderilemedi, tekrar dene.';
 };
 function party(){
@@ -461,7 +827,7 @@ async function record(id){
 function locs(){
   $('#locs').replaceChildren(...[0,1].map(i=>{
     const l=data.meta['loc'+i],li=row(name(i),l?new Date(l.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Paylaşmadı');
-    if(l){const a=el('a','Haritada aç');a.href='https://maps.apple.com/?q='+encodeURIComponent(name(i))+'&ll='+l.lat+','+l.lng;a.target='_blank';a.style.color='var(--pink)';li.append(a)}
+    if(l){const a=el('a','Haritada aç');a.href='https://maps.apple.com/?q='+encodeURIComponent(name(i))+'&ll='+l.lat+','+l.lng;a.target='_blank';li.append(a)}
     return li;
   }));
 }
@@ -475,12 +841,6 @@ $('#shareLoc').onclick=()=>{
 };
 $('#dropLoc').onclick=async()=>{if(await write('meta','loc'+me,null))$('#locState').textContent='Konumun kaldırıldı.'};
 let parts=[],fxRun=false,fxEnd=0;
-function heartPath(c,s){
-  c.beginPath();c.moveTo(0,s*.35);
-  c.bezierCurveTo(-s*1.1,-s*.35,-s*.55,-s*1.05,0,-s*.45);
-  c.bezierCurveTo(s*.55,-s*1.05,s*1.1,-s*.35,0,s*.35);
-  c.lineTo(0,s*.75);c.bezierCurveTo(-s*.1,s*.6,-s*.45,s*.4,0,s*.35);c.closePath();
-}
 function heart(c,s){
   c.beginPath();c.moveTo(0,s*.8);
   c.bezierCurveTo(-s*1.5,-s*.15,-s*.75,-s*1.15,0,-s*.4);
@@ -498,7 +858,7 @@ function hearts(){
   for(let i=0;i<55;i++){const a=R(0,6.283),v=R(3,11);parts.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,s:R(8,22),r:R(-.6,.6),vr:R(-.04,.04),g:.16,t:0})}
   for(let i=0;i<40;i++)parts.push({x:R(0,W),y:H+R(20,H*.8),vx:0,vy:R(-6,-2.5),s:R(7,26),r:R(-.3,.3),vr:0,g:0,t:R(0,6)});
   if(fxRun)return;fxRun=true;
-  let t0=start,last=start;
+  let last=start;
   const frame=now=>{
     const k=Math.min(3,(now-last)/16.7);last=now;
     const left=fxEnd-Date.now();
