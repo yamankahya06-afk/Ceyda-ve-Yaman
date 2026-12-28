@@ -1408,5 +1408,57 @@ firebase.auth().onAuthStateChanged(user=>{
 })();
 render();
 </script>
+  <style>
+/* 1. iPhone otomatik yakınlaştırmayı (zoom) tamamen kapat */
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+/* 2. Klavye açıkken alt menüyü kesin gizle, yazma çubuğunu tam oturt */
+body.typing nav#topNav {
+  display: none !important;
+}
+body.typing #chatComposer {
+  bottom: var(--kb, 0px) !important;
+  padding-bottom: 8px !important;
+}
+</style>
+
+<script>
+(function(){
+  let isFocused = false;
+
+  const updateKb = () => {
+    if (!isFocused) {
+      document.documentElement.style.setProperty('--kb', '0px');
+      return;
+    }
+    if (window.visualViewport) {
+      const vv = window.visualViewport;
+      const diff = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty('--kb', (diff > 50 ? diff : 0) + 'px');
+    }
+  };
+
+  document.addEventListener('focusin', e => {
+    if (e.target.matches('input:not([type=file]):not([type=color]), textarea')) {
+      isFocused = true;
+      document.body.classList.add('typing');
+      setTimeout(updateKb, 100);
+    }
+  });
+
+  document.addEventListener('focusout', () => {
+    isFocused = false;
+    document.body.classList.remove('typing');
+    document.documentElement.style.setProperty('--kb', '0px');
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateKb);
+    window.visualViewport.addEventListener('scroll', updateKb);
+  }
+})();
+</script>
 </body>
 </html>
