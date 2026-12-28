@@ -106,7 +106,14 @@ h1,h2{margin:0;line-height:1.2;letter-spacing:-.02em}
 h2{font-size:1.12rem;font-weight:800;margin:22px 0 10px}
 small{color:var(--soft);display:block;font-size:.8rem}
 
-#top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:460px;margin:0 auto;padding:12px 16px 6px;animation:fadeDown .5s var(--ease) both}
+#top{
+  position:sticky;top:0;z-index:22;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  max-width:460px;margin:0 auto;padding:12px 16px 6px;
+  background:color-mix(in srgb,var(--bg) 84%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation:fadeDown .5s var(--ease) both;
+}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .ava-wrap{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;cursor:pointer;transition:transform .25s var(--spring)}
@@ -128,7 +135,7 @@ small{color:var(--soft);display:block;font-size:.8rem}
 .theme-dots button.active{transform:scale(1.22);border-color:var(--ink);box-shadow:0 0 0 2px var(--surface-solid)}
 
 nav#topNav{
-  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:20;
   max-width:460px;margin:0 auto 6px;padding:6px 16px 10px;
   display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
   background:linear-gradient(180deg,var(--bg) 82%,transparent);
@@ -163,7 +170,17 @@ section ul li{animation:none!important}
 .pill{font-size:.72rem;font-weight:700;color:var(--pink);background:var(--surface-soft);padding:5px 11px;border-radius:999px}
 .eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:20px 0 2px}
 
-.card,li{background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:13px 15px;box-shadow:var(--shadow);transition:transform .24s var(--spring),box-shadow .24s ease}
+.card,li{
+  background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid color-mix(in srgb,var(--pink) 16%,transparent);
+  border-radius:20px;padding:13px 15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),var(--shadow);
+  transition:transform .24s var(--spring),box-shadow .24s ease;
+}
+:root[data-t="1"] .card,:root[data-t="2"] .card,:root[data-t="3"] .card,
+:root[data-t="1"] li,:root[data-t="2"] li,:root[data-t="3"] li{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow);
+}
 ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
 li{display:flex;gap:11px;align-items:center;overflow-wrap:anywhere}
 li span{flex:1;white-space:pre-wrap;font-weight:600;font-size:.93rem}
@@ -177,16 +194,23 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .date-bar{height:4px;border-radius:999px;background:var(--surface-soft);overflow:hidden}
 .date-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--butter));transition:width .7s var(--ease)}
 
-#sohbet{position:relative;padding-bottom:84px;min-height:calc(100vh - 170px)}
+/* Sohbet & Sabit Yazma Çubuğu + Ortalanmış Emoji Tepki Çubuğu */
+#sohbet{position:relative;animation:none!important;transform:none!important;padding-bottom:92px;min-height:calc(100vh - 170px)}
 #chatBg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-size:cover;background-position:center;filter:blur(18px) saturate(1.2)}
 #chat{gap:10px}
-#chat li{position:relative;max-width:85%;border-radius:18px 18px 18px 5px;padding:10px 14px;user-select:none}
-#chat li.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff;border:0}
+#chat li{position:relative;max-width:85%;border-radius:18px 18px 18px 5px;padding:10px 14px;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+#chat li.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff;border:0;box-shadow:0 8px 20px color-mix(in srgb,var(--pink) 30%,transparent)}
 #chat li.me small{color:rgba(255,255,255,.78)}
 #chat li.me button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:5px 9px;font-size:.76rem}
 .rx-badge{position:absolute;bottom:-9px;right:10px;background:var(--surface-solid);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.78rem;box-shadow:0 4px 10px rgba(0,0,0,.14)}
 #chat li.me .rx-badge{right:auto;left:10px}
-.rx-picker{position:fixed;z-index:85;left:50%;bottom:calc(78px + var(--kb) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:8px 14px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);box-shadow:var(--shadow-lg);animation:spPop .25s var(--spring) both}
+.rx-picker{
+  position:fixed;z-index:85;left:0;right:0;margin:0 auto;
+  width:max-content;max-width:calc(100vw - 24px);
+  bottom:calc(72px + var(--kb,0px) + env(safe-area-inset-bottom,0px));
+  display:flex;gap:8px;padding:8px 14px;border-radius:999px;
+  background:var(--surface-solid);border:1px solid var(--line);box-shadow:var(--shadow-lg);
+}
 .rx-picker button{font-size:1.35rem;padding:4px 6px;border:0;background:transparent}
 #typingInd{font-size:.78rem;font-weight:700;color:var(--pink);padding:6px 4px 2px;display:flex;align-items:center;gap:6px}
 .dots-anim i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--pink);margin:0 1.5px;animation:dotBounce 1.2s infinite}
@@ -194,14 +218,15 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 @keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
 
 .chat-composer{
-  position:fixed;left:50%;bottom:var(--kb);z-index:25;
-  transform:translateX(-50%);width:min(460px,100%);
+  position:fixed;left:0;right:0;margin:0 auto;bottom:var(--kb,0px);z-index:25;
+  width:min(460px,100%);
   padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));
   background:color-mix(in srgb,var(--surface-solid) 94%,transparent);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border-top:1px solid var(--line);
   box-shadow:0 -8px 24px rgba(0,0,0,.12);
 }
+body.typing .chat-composer{padding-bottom:8px}
 .chat-composer .row{display:flex;align-items:center;gap:6px;margin:0}
 .chat-composer input{flex:1;border-radius:999px;padding:11px 16px;background:var(--input)}
 .chat-composer #mic{width:44px;height:44px;padding:0;border-radius:50%;flex-shrink:0;font-size:1.05rem;display:grid;place-content:center}
@@ -309,10 +334,18 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 #think::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-20deg);animation:shine 3.8s infinite}
 @keyframes shine{0%{left:-120%}35%,100%{left:160%}}
 
-.hero{position:relative;overflow:hidden;margin-top:14px;padding:24px 20px 20px;border-radius:24px;text-align:center;color:var(--ink);cursor:pointer;user-select:none;background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .22s var(--spring),border-color .25s ease}
+.hero{
+  position:relative;overflow:hidden;margin-top:14px;padding:24px 20px 20px;border-radius:24px;text-align:center;color:var(--ink);cursor:pointer;user-select:none;
+  background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--pink) 8%,var(--surface)));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 34px color-mix(in srgb,var(--pink) 14%,transparent);
+  transition:transform .22s var(--spring),border-color .25s ease;
+}
 .hero:active{transform:scale(.97)}.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--pink) 16%,transparent),transparent 70%);pointer-events:none}
 .big{font-family:"Playfair Display",Georgia,serif;font-size:4.2rem;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--ink);position:relative}
-.ring .big{color:#fff;font-size:3.6rem}
+.hero .big{background:linear-gradient(135deg,var(--ink) 20%,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--pink) 18%,transparent))}
+.ring .big{color:#fff;font-size:3.6rem;-webkit-text-fill-color:#fff}
 #daysText{margin-top:8px;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);position:relative}
 .hero-detail{max-height:0;opacity:0;overflow:hidden;transition:max-height .42s var(--ease),opacity .3s ease,margin-top .3s ease}
 .hero.open .hero-detail{max-height:90px;opacity:1;margin-top:14px}
@@ -324,7 +357,7 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 input,button,select,textarea{font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:14px;padding:10px 13px;min-width:0;transition:border-color .2s,box-shadow .2s,transform .2s var(--spring),background .2s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px color-mix(in srgb,var(--pink) 16%,transparent)}
 textarea{width:100%;resize:vertical}button{font-weight:700;cursor:pointer}button:active{transform:scale(.93)}
-button.p{background:linear-gradient(135deg,var(--pink),var(--pink-dark));border:0;color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--pink) 32%,transparent)}
+button.p{background:linear-gradient(135deg,var(--pink),var(--pink-dark));border:0;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px color-mix(in srgb,var(--pink) 34%,transparent)}
 .row{display:flex;gap:8px;margin:10px 0}.row input{flex:1}
 label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:var(--soft)}label input,label select{display:block;width:100%;margin-top:4px;color:var(--ink)}
 #moodBtns button{padding:11px 6px;font-size:1.4rem;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}#moodBtns button:hover{transform:translateY(-3px) scale(1.06)}
@@ -380,6 +413,14 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
   <button type="button" data-rx="🥺">🥺</button>
   <button type="button" data-rx="🔥">🔥</button>
   <button type="button" data-rx="💋">💋</button>
+</div>
+
+<div class="chat-composer" id="chatComposer" hidden>
+  <form class="row" data-col="chat">
+    <button type="button" id="mic" title="Sesli mesaj kaydet">🎤</button>
+    <input id="chatInput" placeholder="Mesaj yaz…" aria-label="Mesaj" maxlength="500" required>
+    <button class="p">Gönder</button>
+  </form>
 </div>
 
 <form id="login" hidden>
@@ -523,13 +564,6 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
   <div class="sec-head"><h2>Sohbetimiz 💬</h2><span class="pill">Çift tık = tepki</span></div>
   <ul id="chat"></ul>
   <div id="typingInd" hidden><span id="typingName"></span> yazıyor <span class="dots-anim"><i></i><i></i><i></i></span></div>
-  <div class="chat-composer" id="chatComposer" hidden>
-    <form class="row" data-col="chat">
-      <button type="button" id="mic" title="Sesli mesaj kaydet">🎤</button>
-      <input id="chatInput" placeholder="Mesaj yaz…" aria-label="Mesaj" maxlength="500" required>
-      <button class="p">Gönder</button>
-    </form>
-  </div>
 </section>
 
 <section id="dongu" hidden>
@@ -677,6 +711,7 @@ if(window.visualViewport){
   const syncKb=()=>{
     const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
     document.documentElement.style.setProperty('--kb',kb+'px');
+    document.body.classList.toggle('typing',kb>80);
   };
   vv.addEventListener('resize',syncKb);
   vv.addEventListener('scroll',syncKb);
@@ -1012,14 +1047,40 @@ const say=t=>{$('#pushState').textContent=t;$('#status').textContent=t};
 
 const secrets=new Set();
 async function notify(message){
-  const url=(data.meta.push||{}).url,s=data.meta['sub'+(1-me)];if(!url||!s)return;
-  const body=secrets.has(message)?'💌 Özel alanda bir şey var':message;
-  try{const idToken=await firebase.auth().currentUser.getIdToken();const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken,sub:JSON.parse(s.j),title:name(me)+' 💌',body})});if(!r.ok)throw 0}catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
+  const url=(data.meta.push||{}).url,mySub=data.meta['sub'+me],targetSub=data.meta['sub'+(1-me)];
+  if(!url||!targetSub||!targetSub.j)return;
+  try{
+    const targetEp=JSON.parse(targetSub.j).endpoint;
+    if(mySub&&mySub.j&&JSON.parse(mySub.j).endpoint===targetEp)return;
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.getRegistration();
+      const cur=reg&&await reg.pushManager.getSubscription();
+      if(cur&&cur.endpoint===targetEp)return;
+    }
+    const body=secrets.has(message)?'💌 Özel alanda bir şey var':message;
+    const idToken=await firebase.auth().currentUser.getIdToken();
+    const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken,sub:JSON.parse(targetSub.j),title:name(me)+' 💌',body})});
+    if(!r.ok)throw 0;
+  }catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
 }
 $('#saveUrl').onclick=async()=>{const url=$('#url').value.trim();if(!url.startsWith('https://')){say('Adres https:// ile başlamalı.');return}if(await write('meta','push',{url})){say('Sunucu adresi kaydedildi.');sfx('send');toast('✓ Sunucu kaydedildi')}};
 $('#push').onclick=async()=>{
   if(!ready)return;if(!('serviceWorker' in navigator&&'PushManager' in window)){say('Uygulamayı ana ekrandaki simgeden aç.');return}
-  try{if(await Notification.requestPermission()!=='granted'){say('Bildirim izni verilmedi.');return}await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;const key=Uint8Array.from(atob("BLgcfQ6B5RBRm7tvD2-HVM5Q_7r0Vuc6SEBpdM3MXPj37PWswZ-zYc0WsHmjBYZ-7DCO-wxbsdkEsNNhz8sgXiU".replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});if(await write('meta','sub'+me,{j:JSON.stringify(sub)})){say('Bildirimler açık ('+name(me)+') ✓');sfx('send');toast('🔔 Bildirimler açıldı')}}catch(e){say('Bildirim açılamadı: '+e.message)}
+  try{
+    if(await Notification.requestPermission()!=='granted'){say('Bildirim izni verilmedi.');return}
+    await navigator.serviceWorker.register('sw.js');
+    const reg=await navigator.serviceWorker.ready;
+    const key=Uint8Array.from(atob("BLgcfQ6B5RBRm7tvD2-HVM5Q_7r0Vuc6SEBpdM3MXPj37PWswZ-zYc0WsHmjBYZ-7DCO-wxbsdkEsNNhz8sgXiU".replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const subStr=JSON.stringify(sub);
+    if(await write('meta','sub'+me,{j:subStr})){
+      const otherSub=data.meta['sub'+(1-me)];
+      if(otherSub&&otherSub.j&&JSON.parse(otherSub.j).endpoint===sub.endpoint){
+        await write('meta','sub'+(1-me),null);
+      }
+      say('Bildirimler açık ('+name(me)+') ✓');sfx('send');toast('🔔 Bildirimler açıldı');
+    }
+  }catch(e){say('Bildirim açılamadı: '+e.message)}
 };
 const CEYDA='ceydacavus21@gmail.com';
 const delBtn=(col,id)=>{const d=btn('Sil',e=>{e.stopPropagation();if(d.textContent==='Sil')d.textContent='Emin misin?';else{sfx('del');write(col,id,null);toast('🗑️ Silindi')}});return d};
@@ -1082,7 +1143,6 @@ $('#usFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(aw
 $('#think').onclick=async()=>{const text='💭 Aklımdasın';if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#thinkState').textContent='Gönderildi 💗';toast('💭 Aklımdasın gönderildi');hearts();notify(text)}else $('#thinkState').textContent='Gönderilemedi, tekrar dene.'};
 function party(){const p=data.meta.photo,s=S();$('#us').hidden=!p;if(p){if($('#us').src!==p.img)$('#us').src=p.img;applyPhotoGlow(p.img)}const near=[[name(0)+' doğum günü',s.ba],[name(1)+' doğum günü',s.bb],['Tanışma yıl dönümümüz',s.met],['İlişki yıl dönümümüz',s.since]].filter(x=>x[1]).map(([t,d])=>[t,Math.round((next(d)-today())/864e5)]).filter(x=>x[1]<=3);$('#party').hidden=!near.length;$('#party').textContent=near.map(([t,n])=>n?'⏳ '+t+': '+n+' gün kaldı':'🎉 Bugün '+t+'!').join(' · ')}
 
-/* Fotoğraflar yalnızca Firebase'de, yalnızca videolar Cloudinary'de */
 $('#photo').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   const info=t=>$('#photoState').textContent=t,isVid=f.type.startsWith('video/');
@@ -1257,7 +1317,6 @@ $('#mform').onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.from
 $('#wform').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');if(b.disabled)return;b.disabled=true;try{const file=f.img.files[0],x={text:f.text.value.trim(),url:f.url.value.trim(),img:file?await shrink(file):'',by:me,t:Date.now()};if(await write('wish',newId(),x)){f.reset();sfx('send');toast('🎁 İstek eklendi');notify('🎁 İstek listesine bir şey ekledim')}}catch(err){say('Fotoğraf eklenemedi.')}b.disabled=false};
 $('#cform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');if(await write('meta','card'+me,Object.fromEntries(new FormData(e.target)))){b.textContent='Kaydedildi ✓';sfx('send');toast('📇 Kartın kaydedildi')}};
 
-/* Şifre kodda yazmıyor: SHA-256 ile Firebase'de saklanır */
 $('#ozelForm').onsubmit=async e=>{
   e.preventDefault();if(!ready)return;
   const p=$('#ozelPass').value.trim();$('#ozelPass').value='';
@@ -1300,6 +1359,8 @@ $('#login').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#err').tex
 firebase.auth().onAuthStateChanged(user=>{
   $('#login').hidden=!!user;stops.forEach(f=>f());stops=[];ready=false;
   if(!user){$('#status').textContent='Giriş gerekli';return}
+  const expected=user.email===CEYDA?1:0;
+  if(me!==expected){me=expected;put('me',me);if($('#who'))$('#who').value=me}
   db=firebase.firestore();const cols=Object.keys(data),seen=new Set();
   for(const col of cols){
     stops.push(db.collection(col).onSnapshot(q=>{
@@ -1318,128 +1379,6 @@ firebase.auth().onAuthStateChanged(user=>{
 });
 selectTab(location.hash.replace(/^#/,''),false);
 render();
-</script>
-<style>
-nav#topNav{position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);margin:0;z-index:24;gap:4px;overflow:visible;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface-solid);border-top:1px solid var(--line)}
-nav#topNav button{flex:1 1 0;min-width:0;padding:7px 2px;box-shadow:none}
-main{padding-bottom:110px}
-.chat-composer{bottom:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:10px}
-body.typing nav#topNav{display:none!important}
-body.typing .chat-composer{bottom:var(--kb)}
-#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-#tiles button{padding:16px 4px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);font-size:.78rem}
-#tiles div{font-size:1.8rem}
-</style>
-<script>
-(()=>{
-  const main=document.querySelector('main'),mainTabs=['ev','sinyal','sohbet','album'];
-  const block=h=>{const a=[h];for(let n=h.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling)a.push(n);return a};
-  const places=block($('#distCard').previousElementSibling),days=block($('#dates').previousElementSibling),
-    moods=block($('#moods').previousElementSibling),drawing=block($('#peek').previousElementSibling);
-  const section=id=>{const s=el('section');s.id=id;s.hidden=true;main.append(s);return s};
-  section('konum').append(...places);
-  $('#takvim').append($('#meetCard'),...days);
-  $('#sinyal').append($('#terrarium'),...moods);
-  drawing.forEach(n=>n.hidden=true);
-  const more=section('daha'),tiles=el('div');tiles.id='tiles';more.append(el('h2','Daha fazla ✨'),tiles);
-  allTabs.push(['konum','📍','Konum'],['daha','✨','Daha fazla']);
-  for(const [id,ic,t] of allTabs){
-    if(mainTabs.includes(id)||id==='daha')continue;
-    const b=btn('',()=>{sfx('tab');selectTab(id)});b.append(el('div',ic),t);tiles.append(b);
-    if(tabButtons[id])tabButtons[id].hidden=true;
-  }
-  const d=btn('',()=>{sfx('tab');selectTab('daha')});d.append(el('div','✨'),'Daha fazla');tabButtons.daha=d;$('#topNav').append(d);
-  tabButtons.album.lastChild.textContent='Anılar';
-  const old=selectTab;
-  selectTab=(id,sync)=>{
-    old(id,sync);
-    const open=allTabs.some(x=>x[0]===id)?id:'ev';
-    if(!mainTabs.includes(open))d.setAttribute('aria-current','page');
-  };
-  document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=file]):not([type=color]),textarea'))document.body.classList.add('typing')});
-  document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
-  selectTab(location.hash.replace(/^#/,''),false);
-})();
-</script>
-  <style>
-/* 1. Sohbet yazma çubuğunu alt menüye tam bitişik sabitle */
-#sohbet {
-  padding-bottom: calc(var(--nav-h, 76px) + 74px) !important;
-}
-.chat-composer {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin: 0 auto !important;
-  width: min(460px, 100%) !important;
-  bottom: calc(var(--nav-h, 76px) + var(--kb, 0px)) !important;
-  transform: none !important;
-  padding: 8px 12px !important;
-  border-radius: 0 !important;
-  z-index: 25 !important;
-}
-
-/* 2. Emoji tepki çubuğunu tam ortaya sabitle (animasyon kaydırmasını engelle) */
-.rx-picker {
-  left: 0 !important;
-  right: 0 !important;
-  margin: 0 auto !important;
-  width: max-content !important;
-  max-width: calc(100vw - 24px) !important;
-  transform: none !important;
-  animation: none !important;
-  bottom: calc(var(--nav-h, 76px) + 68px + var(--kb, 0px)) !important;
-  z-index: 85 !important;
-}
-</style>
-
-<script>
-(function(){
-  /* Alt menü yüksekliğini ölçüp sohbet çubuğunu tam bitişik tut */
-  function syncNavHeight() {
-    const nav = document.querySelector('#dock, nav:not(#topNav), .bottom-nav');
-    const h = nav ? Math.round(nav.getBoundingClientRect().height) : 76;
-    document.documentElement.style.setProperty('--nav-h', h + 'px');
-  }
-  syncNavHeight();
-  window.addEventListener('resize', syncNavHeight);
-
-  /* 3. Kendi telefonuna asla bildirim gitmesin */
-  const _origNotify = notify;
-  notify = async function(message) {
-    const targetSub = data.meta['sub' + (1 - me)];
-    if (!targetSub || !targetSub.j) return;
-    try {
-      const targetEp = JSON.parse(targetSub.j).endpoint;
-      const mySub = data.meta['sub' + me];
-      if (mySub && mySub.j && JSON.parse(mySub.j).endpoint === targetEp) return;
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
-        const cur = reg && await reg.pushManager.getSubscription();
-        if (cur && cur.endpoint === targetEp) return;
-      }
-    } catch (e) {}
-    return _origNotify(message);
-  };
-
-  /* Bildirimleri açarken karşı tarafta aynı telefon kayıtlıysa temizle */
-  const pushBtn = document.querySelector('#push');
-  if (pushBtn) {
-    const origClick = pushBtn.onclick;
-    pushBtn.onclick = async function(e) {
-      if (origClick) await origClick.call(this, e);
-      try {
-        const mySub = data.meta['sub' + me];
-        const otherSub = data.meta['sub' + (1 - me)];
-        if (mySub && otherSub && mySub.j && otherSub.j) {
-          if (JSON.parse(mySub.j).endpoint === JSON.parse(otherSub.j).endpoint) {
-            await write('meta', 'sub' + (1 - me), null);
-          }
-        }
-      } catch (err) {}
-    };
-  }
-})();
 </script>
 </body>
 </html>
