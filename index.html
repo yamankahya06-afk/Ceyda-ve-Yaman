@@ -70,11 +70,7 @@ body{
 }
 
 .ambient{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.ambient i{
-  position:absolute;border-radius:50%;filter:blur(76px);
-  transition:background 1.2s ease;
-  animation:ambientFloat 16s ease-in-out infinite alternate;
-}
+.ambient i{position:absolute;border-radius:50%;filter:blur(76px);transition:background 1.2s ease;animation:ambientFloat 16s ease-in-out infinite alternate}
 .ambient i:nth-child(1){width:340px;height:340px;top:-110px;right:-90px;background:var(--glow1)}
 .ambient i:nth-child(2){width:300px;height:300px;bottom:5%;left:-100px;background:var(--glow2);animation-duration:21s;animation-delay:-6s}
 body.day .ambient i:nth-child(3){width:240px;height:240px;top:12%;left:-60px;background:rgba(255,214,102,.18);animation-duration:18s}
@@ -105,7 +101,7 @@ body.day .ambient i:nth-child(3){width:240px;height:240px;top:12%;left:-60px;bac
 .spark{position:fixed;z-index:75;pointer-events:none;font-size:13px;transform:translate(-50%,-50%);animation:sparkFly .65s var(--ease) forwards}
 @keyframes sparkFly{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}60%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--dr))}}
 
-main{max-width:460px;margin:auto;padding:4px 16px 96px}
+main{max-width:460px;margin:auto;padding:4px 16px 28px}
 h1,h2{margin:0;line-height:1.2;letter-spacing:-.02em}
 h2{font-size:1.12rem;font-weight:800;margin:22px 0 10px}
 small{color:var(--soft);display:block;font-size:.8rem}
@@ -157,15 +153,10 @@ nav#topNav button[aria-current]{
 }
 nav#topNav button[aria-current] div{transform:scale(1.18) rotate(-4deg)}
 
-section:not([hidden]){animation:secEnter .38s var(--ease) both}
-@keyframes secEnter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+section:not([hidden]){animation:secEnter .32s var(--ease) both}
+@keyframes secEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-section:not([hidden]) ul li{animation:itemPop .36s var(--ease) both}
-section:not([hidden]) ul li:nth-child(2){animation-delay:.04s}
-section:not([hidden]) ul li:nth-child(3){animation-delay:.08s}
-section:not([hidden]) ul li:nth-child(4){animation-delay:.12s}
-section:not([hidden]) ul li:nth-child(5){animation-delay:.16s}
-@keyframes itemPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+section ul li{animation:none!important}
 
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px}
 .sec-head h2{margin:0;font-size:1.2rem}
@@ -181,21 +172,53 @@ li a{color:var(--pink);font-weight:700;text-decoration:none;font-size:.86rem}
 li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .done{opacity:.6}.done span{text-decoration:line-through;color:var(--soft)}
 
-#sohbet{padding-bottom:116px}
+.date-li{flex-direction:column;align-items:stretch;gap:8px}
+.date-top{display:flex;align-items:center;gap:10px}
+.date-bar{height:4px;border-radius:999px;background:var(--surface-soft);overflow:hidden}
+.date-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--butter));transition:width .7s var(--ease)}
+
+#sohbet{position:relative;padding-bottom:84px;min-height:calc(100vh - 170px)}
+#chatBg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-size:cover;background-position:center;filter:blur(18px) saturate(1.2)}
+#chat{gap:10px}
+#chat li{position:relative;max-width:85%;border-radius:18px 18px 18px 5px;padding:10px 14px;user-select:none}
+#chat li.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff;border:0}
+#chat li.me small{color:rgba(255,255,255,.78)}
+#chat li.me button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:5px 9px;font-size:.76rem}
+.rx-badge{position:absolute;bottom:-9px;right:10px;background:var(--surface-solid);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.78rem;box-shadow:0 4px 10px rgba(0,0,0,.14)}
+#chat li.me .rx-badge{right:auto;left:10px}
+.rx-picker{position:fixed;z-index:85;left:50%;bottom:calc(78px + var(--kb) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:8px 14px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);box-shadow:var(--shadow-lg);animation:spPop .25s var(--spring) both}
+.rx-picker button{font-size:1.35rem;padding:4px 6px;border:0;background:transparent}
+#typingInd{font-size:.78rem;font-weight:700;color:var(--pink);padding:6px 4px 2px;display:flex;align-items:center;gap:6px}
+.dots-anim i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--pink);margin:0 1.5px;animation:dotBounce 1.2s infinite}
+.dots-anim i:nth-child(2){animation-delay:.2s}.dots-anim i:nth-child(3){animation-delay:.4s}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+
 .chat-composer{
-  position:fixed;left:50%;bottom:calc(8px + var(--kb) + env(safe-area-inset-bottom,0px));z-index:25;
+  position:fixed;left:50%;bottom:var(--kb);z-index:25;
   transform:translateX(-50%);width:min(460px,100%);
-  padding:8px 12px 10px;
-  background:color-mix(in srgb,var(--surface-solid) 92%,transparent);
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--surface-solid) 94%,transparent);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border-top:1px solid var(--line);
-  box-shadow:0 -10px 30px rgba(0,0,0,.16);
+  box-shadow:0 -8px 24px rgba(0,0,0,.12);
 }
 .chat-composer .row{display:flex;align-items:center;gap:6px;margin:0}
 .chat-composer input{flex:1;border-radius:999px;padding:11px 16px;background:var(--input)}
 .chat-composer #mic{width:44px;height:44px;padding:0;border-radius:50%;flex-shrink:0;font-size:1.05rem;display:grid;place-content:center}
 .chat-composer button.p{border-radius:999px;padding:11px 16px;flex-shrink:0}
 .chat-composer #mic.rec{background:#dc2626;color:#fff;border-color:transparent;animation:beatPulse 1s infinite}
+
+.meet-card{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.meet-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.meet-time{font-family:"Playfair Display",Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--pink)}
+.dq-card{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.dq-q{font-family:"Playfair Display",Georgia,serif;font-size:1.05rem;font-weight:600;line-height:1.35}
+.dq-ans{background:var(--surface-soft);border-radius:14px;padding:10px 12px;font-size:.88rem}
+.dq-ans.blur{filter:blur(6px);user-select:none}
+.wheel-wrap{position:relative;display:grid;place-items:center;margin:12px 0}
+.wheel-ptr{position:absolute;top:-6px;z-index:2;font-size:1.5rem;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+#wheel{width:250px;height:250px;border-radius:50%;box-shadow:var(--shadow-lg);transition:transform 4s cubic-bezier(.16,.84,.24,1)}
+.cap-locked{opacity:.88;border-style:dashed;border-color:var(--pink)}
 
 .terrarium{margin-top:12px;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
 .dome{width:76px;height:86px;flex-shrink:0;position:relative;display:grid;place-items:center}
@@ -253,9 +276,7 @@ li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .ft-btn:active{transform:scale(.96)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
-.grid button{position:relative;overflow:hidden;border:0;color:#fff;padding:20px 12px;border-radius:22px;font-size:.95rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;box-shadow:0 10px 22px rgba(0,0,0,.15);transition:transform .22s var(--spring),box-shadow .22s ease,filter .2s;animation:tileIn .42s var(--spring) both}
-.grid button:nth-child(2){animation-delay:.04s}.grid button:nth-child(3){animation-delay:.07s}.grid button:nth-child(4){animation-delay:.10s}.grid button:nth-child(5){animation-delay:.13s}.grid button:nth-child(6){animation-delay:.16s}.grid button:nth-child(7){animation-delay:.19s}.grid button:nth-child(n+8){animation-delay:.22s}
-@keyframes tileIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.grid button{position:relative;overflow:hidden;border:0;color:#fff;padding:20px 12px;border-radius:22px;font-size:.95rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;box-shadow:0 10px 22px rgba(0,0,0,.15);transition:transform .22s var(--spring),box-shadow .22s ease,filter .2s}
 .grid button::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.24),transparent 65%);pointer-events:none}
 #sigBtns button:first-child{grid-column:1/-1;padding:24px 16px;font-size:1.08rem}
 .grid button div{font-size:1.95rem;margin-bottom:4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));transition:transform .3s var(--spring)}
@@ -308,10 +329,6 @@ button.p{background:linear-gradient(135deg,var(--pink),var(--pink-dark));border:
 label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:var(--soft)}label input,label select{display:block;width:100%;margin-top:4px;color:var(--ink)}
 #moodBtns button{padding:11px 6px;font-size:1.4rem;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}#moodBtns button:hover{transform:translateY(-3px) scale(1.06)}
 
-#chat{gap:8px}#chat li{max-width:85%;border-radius:18px 18px 18px 5px;padding:10px 14px}
-#chat li.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff;border:0}
-#chat li.me small{color:rgba(255,255,255,.78)}#chat li.me button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:5px 9px;font-size:.76rem}
-
 .ai{background:linear-gradient(135deg,#211622,#140e16);color:#fff;border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 26px rgba(28,20,29,.22)}.ai small{color:#4ade80;font-weight:700}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;background:var(--surface);padding:12px;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -335,6 +352,7 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 <body>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="sky" aria-hidden="true"></div>
+<div id="chatBg" hidden aria-hidden="true"></div>
 
 <div id="splash" aria-hidden="true">
   <div class="sp-ring"><img id="spAva" src="icon.png" alt=""></div>
@@ -354,6 +372,14 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
     <a id="lbSave" download>📥 İndir</a>
     <button type="button" id="lbClose">Kapat</button>
   </div>
+</div>
+
+<div class="rx-picker" id="rxPicker" hidden>
+  <button type="button" data-rx="❤️">❤️</button>
+  <button type="button" data-rx="😂">😂</button>
+  <button type="button" data-rx="🥺">🥺</button>
+  <button type="button" data-rx="🔥">🔥</button>
+  <button type="button" data-rx="💋">💋</button>
 </div>
 
 <form id="login" hidden>
@@ -408,6 +434,29 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
     </div>
   </div>
   <div class="card" id="last" style="margin-top:12px" hidden></div>
+
+  <div class="card meet-card" id="meetCard">
+    <div class="meet-top">
+      <span style="font-weight:800;font-size:.92rem">⏳ Buluşma Geri Sayımı</span>
+      <button type="button" id="meetEdit" style="padding:4px 10px;font-size:.74rem">Ayarla</button>
+    </div>
+    <div class="meet-time" id="meetVal">Henüz tarih seçilmedi</div>
+    <form class="row" id="meetForm" hidden>
+      <input type="datetime-local" id="meetInput" required>
+      <button class="p">Kaydet</button>
+    </form>
+  </div>
+
+  <div class="card dq-card" id="dqCard">
+    <span class="pill" style="align-self:flex-start">🔐 Günün Sorusu</span>
+    <div class="dq-q" id="dqQuestion"></div>
+    <div id="dqAnswers" style="display:grid;gap:6px"></div>
+    <form class="row" id="dqForm" style="margin:2px 0 0">
+      <input id="dqInput" placeholder="Cevabını yaz (ikiniz de yazınca açılır)" maxlength="240" required>
+      <button class="p">Kaydet</button>
+    </form>
+  </div>
+
   <div class="card terrarium" id="terrarium" title="Sevgi ver">
     <div class="dome" id="domeSvg"></div>
     <div class="ter-info">
@@ -471,12 +520,13 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 </section>
 
 <section id="sohbet" hidden>
-  <h2>Sohbetimiz 💬</h2>
+  <div class="sec-head"><h2>Sohbetimiz 💬</h2><span class="pill">Çift tık = tepki</span></div>
   <ul id="chat"></ul>
+  <div id="typingInd" hidden><span id="typingName"></span> yazıyor <span class="dots-anim"><i></i><i></i><i></i></span></div>
   <div class="chat-composer" id="chatComposer" hidden>
     <form class="row" data-col="chat">
       <button type="button" id="mic" title="Sesli mesaj kaydet">🎤</button>
-      <input placeholder="Mesaj yaz…" aria-label="Mesaj" maxlength="500" required>
+      <input id="chatInput" placeholder="Mesaj yaz…" aria-label="Mesaj" maxlength="500" required>
       <button class="p">Gönder</button>
     </form>
   </div>
@@ -505,6 +555,13 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 
 <section id="biz" hidden>
   <h2>Sesimden 🎙️</h2><small id="clipState" aria-live="polite" style="margin-bottom:8px">Dinlemek için ▶ tuşuna bas.</small><ul id="clips"></ul>
+  <h2>Zaman Kapsülü ⏳</h2>
+  <form id="capForm" class="card" style="margin-bottom:10px">
+    <input name="text" placeholder="Geleceğe kilitli bir not bırak…" maxlength="400" style="width:100%;margin-bottom:8px" required>
+    <label>Ne zaman açılsın?<input type="date" name="openAt" required></label>
+    <button class="p" style="width:100%">🔒 Kapsülü Kilitle</button>
+  </form>
+  <ul id="capsules"></ul>
   <h2>Seni neden seviyorum? 💗</h2><div class="card" id="today" style="font-weight:700"></div>
   <form class="row" data-col="why"><input placeholder="Bir sebep yaz" aria-label="Sebep" maxlength="300" required><button class="p">Ekle</button></form>
   <small style="margin-bottom:8px">Her gün sevgiline senin sebeplerinden biri görünür.</small><ul id="why"></ul>
@@ -513,6 +570,14 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 </section>
 
 <section id="oyun" hidden>
+  <h2>Karar Çarkı 🎡</h2>
+  <div class="card" style="text-align:center">
+    <div class="wheel-wrap"><div class="wheel-ptr">▼</div><canvas id="wheel" width="500" height="500"></canvas></div>
+    <div id="wheelRes" style="font-weight:800;font-size:1.02rem;color:var(--pink);min-height:24px;margin-bottom:8px">Ne yiyelim / ne yapalım?</div>
+    <button type="button" class="p" id="spinBtn" style="width:100%;margin-bottom:10px">🎲 Çarkı Çevir</button>
+    <input id="wheelOpts" value="Pizza, Sushi, Burger, Film Gecesi, Kahve, Dondurma" aria-label="Çark seçenekleri" style="width:100%;font-size:.82rem">
+    <small style="margin-top:4px">Virgülle ayırarak seçenekleri değiştirebilirsin.</small>
+  </div>
   <h2>Canlı tuval 🎨</h2><canvas class="pad" id="pad" width="1000" height="1000" aria-label="Çizim alanı"></canvas>
   <div class="row"><input type="color" id="pen" value="#d82b6a" aria-label="Kalem rengi" style="width:60px;height:44px"><button type="button" id="wipe" style="flex:1">Tuvali temizle</button></div>
   <h2>Eş zamanlı dokunuş 💞</h2><button type="button" id="touch">🤍<small>İkiniz de basılı tutun</small></button>
@@ -532,9 +597,9 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
   <div id="ozelLock" class="card lock-card">
     <div class="lock-icon">🔒</div>
     <h2 style="margin:0">Özel Alan</h2>
-    <small>Sadece ikimize özel. Devam etmek için şifreyi gir.</small>
+    <small>Sadece ikimize özel. İlk girişte belirlediğin şifre kaydedilir.</small>
     <form id="ozelForm" style="width:100%;max-width:280px;display:flex;flex-direction:column;gap:10px;margin-top:6px">
-      <input type="password" id="ozelPass" placeholder="Şifre" autocomplete="off" style="text-align:center;letter-spacing:.12em" required>
+      <input type="password" id="ozelPass" placeholder="Şifre (en az 4 karakter)" autocomplete="off" style="text-align:center;letter-spacing:.12em" required>
       <button class="p" style="padding:12px">Kilidi Aç</button>
     </form>
   </div>
@@ -635,6 +700,7 @@ let lastColorImg='';
 function applyPhotoGlow(src){
   if(!src||src===lastColorImg)return;
   lastColorImg=src;
+  $('#chatBg').style.backgroundImage=`url(${src})`;
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{
     try{
@@ -670,6 +736,7 @@ function sfx(kind){
   else if(kind==='theme'){tone(660,.08,'sine',.07,0,880);tone(990,.1,'sine',.05,.05);buzz(18)}
   else if(kind==='send'){tone(587,.09,'sine',.08,0);tone(880,.16,'sine',.08,.07);buzz([18,25,35])}
   else if(kind==='del'){tone(360,.11,'sine',.07,0,200);buzz(24)}
+  else if(kind==='tick'){tone(740,.03,'triangle',.05,0,420);buzz(8)}
   else if(kind==='heart'){tone(523,.14,'sine',.08,0);tone(659,.14,'sine',.08,.08);tone(784,.16,'sine',.08,.16);tone(1046,.28,'sine',.09,.24);buzz([60,40,120])}
 }
 const updateSfxBtn=()=>$('#sfxToggle').textContent=sfxOn?'🔊':'🔇';
@@ -715,6 +782,7 @@ $('#lbMag').onclick=()=>{
 
 const sparks=['✨','💗','✦','•'];
 document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#rxPicker')&&!e.target.closest('#chat li'))$('#rxPicker').hidden=true;
   const target=e.target.closest('button,.hero,.call-card,.ft-btn,.ava-wrap,.flip-card,.polaroid,.terrarium');
   if(!target||e.target.closest('#pad,#touch'))return;
   if(!target.closest('#topNav')&&!target.hasAttribute('data-theme-dot')&&target.id!=='sfxToggle')sfx('tap');
@@ -738,6 +806,7 @@ function selectTab(id,syncHash=true){
     if(target!=='ozel')lockOzel();
     document.querySelectorAll('section').forEach(s=>{s.hidden=s.id!==target});
     $('#chatComposer').hidden=target!=='sohbet';
+    $('#chatBg').hidden=target!=='sohbet'||!data.meta.photo;
     document.querySelectorAll('#topNav button').forEach(x=>x.removeAttribute('aria-current'));
     const b=tabButtons[target];
     if(b){b.setAttribute('aria-current','page');b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
@@ -771,6 +840,127 @@ function row(main,sub,right){const li=el('li'),s=el('span',main);s.append(el('sm
 const iso=t=>new Date(t).toISOString().slice(0,10);
 let view=new Date(today()),sel=iso(today());
 
+let meetCelebrated=0;
+$('#meetEdit').onclick=()=>{$('#meetForm').hidden=!$('#meetForm').hidden};
+$('#meetForm').onsubmit=async e=>{
+  e.preventDefault();const v=$('#meetInput').value;if(!v)return;
+  if(await write('meta','meet',{at:new Date(v).getTime(),by:me})){$('#meetForm').hidden=true;sfx('send');toast('⏳ Buluşma kaydedildi');notify('⏳ Yeni buluşma geri sayımı başlattım!')}
+};
+function tickMeet(){
+  const m=data.meta.meet;if(!m||!m.at){$('#meetVal').textContent='Henüz tarih seçilmedi';return}
+  const diff=m.at-Date.now();
+  if(diff<=0){
+    $('#meetVal').textContent='🎉 Buluşma zamanı geldi!';
+    if(meetCelebrated!==m.at){meetCelebrated=m.at;hearts()}
+    return;
+  }
+  const d=Math.floor(diff/864e5),h=Math.floor((diff%864e5)/36e5),mn=Math.floor((diff%36e5)/6e4),sc=Math.floor((diff%6e4)/1e3);
+  $('#meetVal').textContent=(d?d+'g ':'')+(h?h+'s ':'')+mn+'dk '+sc+'sn kaldı';
+}
+setInterval(tickMeet,1000);
+
+const dailyQs=[
+  'İlk tanıştığımızda benimle ilgili aklından geçen ilk şey neydi?',
+  'Birlikte yaptığımız en komik veya unutulmaz an hangisi?',
+  'Benim sende en çok sevdiğim özelliğim sence ne?',
+  'Yarın dünyanın herhangi bir yerine ışınlansak nereye gidelim?',
+  'Beni en çok hangi anımda çok tatlı buluyorsun?',
+  'Birlikte izlediğimiz veya izlemek istediğin en iyi film ne?',
+  'Sana sürpriz yapacak olsam seni en çok ne mutlu eder?',
+  'İkimizin bir şarkısı olsa hangisi olurdu?'
+];
+function renderDQ(){
+  const key='dq_'+iso(today()),idx=Math.floor(today()/864e5)%dailyQs.length;
+  $('#dqQuestion').textContent=dailyQs[idx];
+  const ans=data.meta[key]||{},mine=ans['a'+me],theirs=ans['a'+(1-me)];
+  const box=$('#dqAnswers');box.replaceChildren();
+  if(mine)box.append(el('div',name(me)+': '+mine,'dq-ans'));
+  if(theirs){
+    const d=el('div',mine?name(1-me)+': '+theirs:name(1-me)+' cevapladı — görmek için sen de yaz!','dq-ans'+(mine?'':' blur'));
+    box.append(d);
+  }
+  if(!mine&&!theirs)box.append(el('small','Henüz kimse cevaplamadı.'));
+  $('#dqForm').hidden=!!mine;
+}
+$('#dqForm').onsubmit=async e=>{
+  e.preventDefault();const txt=$('#dqInput').value.trim();if(!txt)return;
+  const key='dq_'+iso(today()),cur=data.meta[key]||{};
+  if(await write('meta',key,{...cur,['a'+me]:txt,t:Date.now()})){$('#dqInput').value='';sfx('send');toast('🔐 Cevabın kaydedildi');notify('🔐 Günün sorusunu cevapladım!')}
+};
+
+function renderCapsules(){
+  const items=[...((data.meta.capsules||{}).items||[])].reverse();
+  const ul=$('#capsules');
+  if(!items.length){ul.replaceChildren(row('Henüz kapsül yok','Geleceğe ilk notu bırak ⏳'));return}
+  ul.replaceChildren(...items.map(c=>{
+    const openT=utc(c.openAt),left=Math.ceil((openT-today())/864e5);
+    if(left>0){
+      const li=row('🔒 Kilitli Kapsül ('+fmt(openT)+')',name(c.by)+' bıraktı',left+' gün kaldı');
+      li.classList.add('cap-locked');return li;
+    }
+    return row('🔓 '+c.text,name(c.by)+' · '+fmt(openT)+' tarihinde açıldı');
+  }));
+}
+$('#capForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+  if(!v.text.trim()||!v.openAt)return;
+  const list=[...((data.meta.capsules||{}).items||[]),{text:v.text.trim(),openAt:v.openAt,by:me,t:Date.now()}].slice(-20);
+  if(await write('meta','capsules',{items:list})){f.reset();sfx('send');toast('⏳ Kapsül kilitlendi');notify('⏳ Yeni bir zaman kapsülü kilitledim!')}
+};
+
+let wheelDeg=0,spinning=false;
+const wheelColors=['#d82b6a','#9d5cff','#3b82f6','#f59e0b','#10b981','#ec4899','#6366f1','#ef4444'];
+function getWheelOpts(){return $('#wheelOpts').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12)}
+function drawWheel(){
+  const cv=$('#wheel'),ctx=cv.getContext('2d'),opts=getWheelOpts();
+  const n=opts.length||1,arc=(Math.PI*2)/n;
+  ctx.clearRect(0,0,500,500);
+  opts.forEach((opt,i)=>{
+    const a=i*arc-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(250,250);ctx.arc(250,250,244,a,a+arc);ctx.closePath();
+    ctx.fillStyle=wheelColors[i%wheelColors.length];ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+    ctx.save();ctx.translate(250,250);ctx.rotate(a+arc/2);
+    ctx.fillStyle='#fff';ctx.font='800 22px "Plus Jakarta Sans",sans-serif';ctx.textAlign='right';
+    ctx.fillText(opt.slice(0,14),220,8);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(250,250,30,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+}
+$('#wheelOpts').oninput=drawWheel;
+drawWheel();
+$('#spinBtn').onclick=()=>{
+  if(spinning)return;const opts=getWheelOpts();if(opts.length<2){toast('En az 2 seçenek yaz');return}
+  spinning=true;const extra=1440+Math.floor(Math.random()*360);wheelDeg+=extra;
+  $('#wheel').style.transform=`rotate(${wheelDeg}deg)`;
+  let ticks=0;const iv=setInterval(()=>{sfx('tick');if(++ticks>14)clearInterval(iv)},220);
+  setTimeout(()=>{
+    spinning=false;
+    const norm=(360-(wheelDeg%360))%360,idx=Math.floor(norm/(360/opts.length))%opts.length;
+    $('#wheelRes').textContent='🎉 Seçilen: '+opts[idx];
+    sfx('heart');toast('🎡 '+opts[idx]);
+  },4050);
+};
+
+let rxMsgId=null,typingTimer=null;
+$('#rxPicker').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+  if(!rxMsgId)return;const msg=data.chat[rxMsgId];
+  if(msg){const rx=b.dataset.rx;await write('chat',rxMsgId,{...msg,rx:msg.rx===rx?'':rx});sfx('tap')}
+  $('#rxPicker').hidden=true;rxMsgId=null;
+});
+$('#chatInput').oninput=()=>{
+  if(!ready)return;
+  if(!typingTimer)write('meta','typing'+me,{t:Date.now()});
+  clearTimeout(typingTimer);
+  typingTimer=setTimeout(()=>{typingTimer=null;write('meta','typing'+me,null)},2800);
+};
+function renderTyping(){
+  const t=data.meta['typing'+(1-me)];
+  const active=t&&Date.now()-t.t<5000;
+  $('#typingInd').hidden=!active;
+  if(active)$('#typingName').textContent=name(1-me);
+}
+setInterval(renderTyping,1500);
+
 function renderTerrarium(){
   const sigs=Object.values(data.sig),n=sigs.length,lastT=sigs.reduce((m,x)=>Math.max(m,x.t||0),0);
   const wilted=lastT>0&&(Date.now()-lastT>48*3600*1000),stage=n>=25?3:n>=10?2:n>=3?1:0;
@@ -788,7 +978,7 @@ function renderTerrarium(){
 $('#terrarium').onclick=()=>$('#think').click();
 
 function extras(){
-  renderTerrarium();
+  renderTerrarium();renderDQ();renderCapsules();renderTyping();tickMeet();
   const s=S(),c=data.meta.cycle,sigs=Object.entries(data.sig).sort((a,b)=>b[1].t-a[1].t);
   const when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   $('#sig').replaceChildren(...sigs.slice(0,10).map(([,x])=>row(String(x.text),name(x.by)+', '+when(x.t))));
@@ -819,9 +1009,12 @@ $('#plan').onsubmit=async e=>{e.preventDefault();const i=e.target.querySelector(
 });
 $('#began').onclick=async e=>{const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Onaylamak için tekrar dokun';return}const n=new Date(),start=iso(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));if(await write('meta','cycle',{start,len:(data.meta.cycle||{}).len||28})){b.dataset.ok='';b.textContent='Kaydedildi';sfx('send');toast('🌙 Döngü güncellendi')}};
 const say=t=>{$('#pushState').textContent=t;$('#status').textContent=t};
+
+const secrets=new Set();
 async function notify(message){
   const url=(data.meta.push||{}).url,s=data.meta['sub'+(1-me)];if(!url||!s)return;
-  try{const idToken=await firebase.auth().currentUser.getIdToken();const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken,sub:JSON.parse(s.j),title:name(me)+' 💌',body:message})});if(!r.ok)throw 0}catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
+  const body=secrets.has(message)?'💌 Özel alanda bir şey var':message;
+  try{const idToken=await firebase.auth().currentUser.getIdToken();const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken,sub:JSON.parse(s.j),title:name(me)+' 💌',body})});if(!r.ok)throw 0}catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
 }
 $('#saveUrl').onclick=async()=>{const url=$('#url').value.trim();if(!url.startsWith('https://')){say('Adres https:// ile başlamalı.');return}if(await write('meta','push',{url})){say('Sunucu adresi kaydedildi.');sfx('send');toast('✓ Sunucu kaydedildi')}};
 $('#push').onclick=async()=>{
@@ -888,14 +1081,20 @@ async function uploadCloudinary(file){
 $('#usFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(await write('meta','photo',{img:await shrink(f)})){$('#usState').textContent='Fotoğraf kaydedildi ✓';sfx('send');toast('📷 Fotoğraf güncellendi')}else $('#usState').textContent='Kaydedilemedi.'}catch(x){$('#usState').textContent='Bu fotoğraf açılamadı.'}};
 $('#think').onclick=async()=>{const text='💭 Aklımdasın';if(await write('sig',newId(),{text,by:me,t:Date.now()})){$('#thinkState').textContent='Gönderildi 💗';toast('💭 Aklımdasın gönderildi');hearts();notify(text)}else $('#thinkState').textContent='Gönderilemedi, tekrar dene.'};
 function party(){const p=data.meta.photo,s=S();$('#us').hidden=!p;if(p){if($('#us').src!==p.img)$('#us').src=p.img;applyPhotoGlow(p.img)}const near=[[name(0)+' doğum günü',s.ba],[name(1)+' doğum günü',s.bb],['Tanışma yıl dönümümüz',s.met],['İlişki yıl dönümümüz',s.since]].filter(x=>x[1]).map(([t,d])=>[t,Math.round((next(d)-today())/864e5)]).filter(x=>x[1]<=3);$('#party').hidden=!near.length;$('#party').textContent=near.map(([t,n])=>n?'⏳ '+t+': '+n+' gün kaldı':'🎉 Bugün '+t+'!').join(' · ')}
+
+/* Fotoğraflar yalnızca Firebase'de, yalnızca videolar Cloudinary'de */
 $('#photo').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;const say=t=>$('#photoState').textContent=t,isVid=f.type.startsWith('video/');
-  say(isVid?'Video Cloudinary’ye yükleniyor…':'Yükleniyor…');
+  const f=e.target.files[0];if(!f)return;
+  const info=t=>$('#photoState').textContent=t,isVid=f.type.startsWith('video/');
+  info(isVid?'Video Cloudinary’ye yükleniyor…':'Yükleniyor…');
   try{
-    const payload=(isVid||f.size>450000)?{...(await uploadCloudinary(f)),text:$('#cap').value.trim(),by:me,t:Date.now()}:{img:await shrink(f),type:'image',text:$('#cap').value.trim(),by:me,t:Date.now()};
-    if(await write('album',newId(),payload)){say('Eklendi ✓');sfx('send');toast(isVid?'🎬 Video eklendi':'📷 Anı eklendi');$('#cap').value='';e.target.value=''}else say('Eklenemedi.');
-  }catch(x){say('Yükleme başarısız oldu, bağlantını kontrol et.')}
+    const media=isVid?await uploadCloudinary(f):{img:await shrink(f),type:'image'};
+    const ok=await write('album',newId(),{...media,text:$('#cap').value.trim(),by:me,t:Date.now()});
+    info(ok?'Eklendi ✓':'Eklenemedi.');
+    if(ok){sfx('send');toast(isVid?'🎬 Video eklendi':'📷 Anı eklendi');$('#cap').value='';e.target.value=''}
+  }catch(x){info('Yükleme başarısız oldu.')}
 };
+
 let rec=null;
 $('#mic').onclick=async()=>{
   const b=$('#mic');if(rec){rec.stop();return}
@@ -981,19 +1180,35 @@ function extra(){
   $('#secretLog').replaceChildren(...(sItems.length?sItems.map(x=>row(x.text,name(x.by)+', '+when(x.t))):[row('Henüz kayıt yok','İlk hamleyi sen yap 🔥')]));
 }
 
-function render(){
+let lastView='';
+function renderAll(){
   hello();locs();clips();refreshSub();looks();more();party();gift();extras();extra();tickLive();
   const s=S();$('#title').textContent=s.a&&s.b?s.a+' & '+s.b:'Bizim Köşe';
   if(s.since){const n=Math.max(Math.floor((today()-utc(s.since))/864e5),0);animateDays(n);$('#daysText').textContent='gündür birlikteyiz · dokun'}
   const ds=[[name(0)+' doğum günü',s.ba],[name(1)+' doğum günü',s.bb],['Tanışma yıl dönümü',s.met],['İlişki yıl dönümü',s.since]].filter(x=>x[1]).map(([t,d])=>[t,next(d)]).sort((a,b)=>a[1]-b[1]);
-  $('#dates').replaceChildren(...ds.map(([t,d])=>{const n=Math.round((d-today())/864e5);return row(t,fmt(d),n?n+' gün kaldı':'Bugün! 🎉')}));
+  $('#dates').replaceChildren(...ds.map(([t,d])=>{
+    const n=Math.round((d-today())/864e5),pct=Math.max(4,Math.min(100,Math.round(((365-n)/365)*100)));
+    const li=el('li',null,'date-li'),top=el('div',null,'date-top'),sp=el('span',t);
+    sp.append(el('small',fmt(d)));top.append(sp,el('b',n?n+' gün kaldı':'Bugün! 🎉'));
+    const bar=el('div',null,'date-bar'),fill=el('i');fill.style.width=pct+'%';bar.append(fill);
+    li.append(top,bar);return li;
+  }));
   if(!ds.length)$('#dates').append(row('Henüz tarih yok','Ayarlar’dan ekleyin'));
   $('#moods').replaceChildren(...[0,1].map(i=>{const m=data.meta['mood'+i];return row(name(i),m?new Date(m.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz paylaşmadı',m&&m.v)}));
   for(const col of ['shop','notes','chat','todo']){
     const items=Object.entries(data[col]).sort((a,b)=>a[1].t-b[1].t);if(col==='notes')items.reverse();
     $('#'+col).replaceChildren(...items.slice(col==='chat'?-100:0).map(([id,x])=>{
+      if(col==='chat'){
+        const tm=new Date(x.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+        const li=row(String(x.text),name(x.by)+' · '+tm);
+        if(x.by===me){li.className='me';li.append(delBtn('chat',id))}
+        if(x.audio){const pb=btn('▶',()=>playAudio(x.audio,pb));li.prepend(pb)}
+        if(x.rx)li.append(el('span',x.rx,'rx-badge'));
+        let lastTap=0;
+        li.onclick=e=>{if(e.target.closest('button'))return;const now=Date.now();if(now-lastTap<320){rxMsgId=id;$('#rxPicker').hidden=false;sfx('tap')}lastTap=now};
+        return li;
+      }
       const li=row(String(x.text),name(x.by));
-      if(col==='chat'){if(x.by===me){li.className='me';li.append(delBtn('chat',id))}if(x.audio){const pb=btn('▶',()=>playAudio(x.audio,pb));li.prepend(pb)}return li}
       if(col==='shop'||col==='todo'){if(x.done)li.className='done';li.prepend(btn(x.done?'✓':'○',()=>{sfx('send');write(col,id,{...x,done:!x.done})}))}
       const del=btn('Sil',()=>{if(del.textContent==='Sil')del.textContent='Emin misin?';else{sfx('del');write(col,id,null)}});li.append(del);return li;
     }));
@@ -1002,13 +1217,28 @@ function render(){
   const c=data.meta.cycle;
   if(c&&c.start){const due=utc(c.start)+c.len*864e5,n=Math.round((due-today())/864e5);$('#cycleInfo').textContent=(n>0?'Tahmini sonraki regl: '+fmt(due)+' ('+n+' gün kaldı).':n===0?'Tahmini regl günü bugün.':'Tahmini tarih '+(-n)+' gün geçti. Yeni başlangıcı girin.')+(n>0&&n<=5?' Çikolata zamanı yaklaşıyor 🍫':'')}
 }
+function render(){
+  const meta={...data.meta};delete meta.touch0;delete meta.touch1;
+  const viewKey=JSON.stringify([{...data,meta},me,ready,today()]);
+  if(viewKey!==lastView){lastView=viewKey;renderAll();return}
+  for(const i of [0,1]){
+    const x=data.meta['touch'+i];
+    if(x&&x.t!==beatT[i]&&Math.abs(Date.now()-x.t)<30000){beatT[i]=x.t;seenT[i]=Date.now()}
+    if(!x)seenT[i]=0;
+  }
+}
+
 function fill(){for(const [f,v] of [[$('#set'),S()],[$('#cycle'),data.meta.cycle||{}]])for(const i of f.querySelectorAll('input'))if(v[i.name]&&!f.contains(document.activeElement))i.value=v[i.name]}
 ['🥰 Mutluyum','🥺 Özledim','😴 Yorgunum','🍔 Açım'].forEach(v=>$('#moodBtns').append(btn(v.split(' ')[0],async()=>{if(await write('meta','mood'+me,{v,t:Date.now()})){sfx('send');toast(v);notify(v)}})));
 $('#moodBtns').querySelectorAll('button').forEach((b,i)=>{b.style.flex=1;b.setAttribute('aria-label',['Mutluyum','Özledim','Yorgunum','Açım'][i])});
 $('#who').value=me;$('#who').onchange=e=>{me=+e.target.value;put('me',me);render()};
 document.querySelectorAll('form[data-col]').forEach(f=>f.onsubmit=async e=>{
   e.preventDefault();const i=f.querySelector('input'),text=i.value.trim();
-  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){i.value='';sfx('send');if(f.dataset.col==='chat'){notify(text);setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({behavior:'smooth',block:'end'}),80)}else toast('✓ Eklendi')}
+  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){
+    i.value='';sfx('send');
+    if(f.dataset.col==='chat'){write('meta','typing'+me,null);notify(text);setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({behavior:'smooth',block:'end'}),80)}
+    else toast('✓ Eklendi');
+  }
 });
 for(const [sel,id] of [['#set','settings'],['#cycle','cycle']])$(sel).onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));if(v.len)v.len=+v.len;const b=f.querySelector('button');if(await write('meta',id,v)){b.textContent='Kaydedildi';sfx('send');toast('✓ Ayarlar kaydedildi');setTimeout(()=>b.textContent='Kaydet',1500)}};
 
@@ -1027,9 +1257,31 @@ $('#mform').onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.from
 $('#wform').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');if(b.disabled)return;b.disabled=true;try{const file=f.img.files[0],x={text:f.text.value.trim(),url:f.url.value.trim(),img:file?await shrink(file):'',by:me,t:Date.now()};if(await write('wish',newId(),x)){f.reset();sfx('send');toast('🎁 İstek eklendi');notify('🎁 İstek listesine bir şey ekledim')}}catch(err){say('Fotoğraf eklenemedi.')}b.disabled=false};
 $('#cform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');if(await write('meta','card'+me,Object.fromEntries(new FormData(e.target)))){b.textContent='Kaydedildi ✓';sfx('send');toast('📇 Kartın kaydedildi')}};
 
-$('#ozelForm').onsubmit=e=>{e.preventDefault();if($('#ozelPass').value.trim().toLowerCase()==='tako'){$('#ozelLock').hidden=true;$('#ozelBody').hidden=false;$('#ozelPass').value='';sfx('heart');toast('🔓 Özel alan açıldı')}else{sfx('del');toast('❌ Yanlış şifre');const c=$('#ozelLock');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');$('#ozelPass').value=''}};
+/* Şifre kodda yazmıyor: SHA-256 ile Firebase'de saklanır */
+$('#ozelForm').onsubmit=async e=>{
+  e.preventDefault();if(!ready)return;
+  const p=$('#ozelPass').value.trim();$('#ozelPass').value='';
+  if(p.length<4){toast('En az 4 karakter');return}
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+  const h=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  if(!data.meta.lock){
+    if(!await write('meta','lock',{h}))return;
+    sfx('heart');toast('🔓 Yeni şifre kaydedildi');
+  }else if(data.meta.lock.h!==h){
+    sfx('del');toast('❌ Yanlış şifre');
+    const c=$('#ozelLock');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    return;
+  }else{
+    sfx('heart');toast('🔓 Özel alan açıldı');
+  }
+  $('#ozelLock').hidden=true;$('#ozelBody').hidden=false;
+};
 $('#lockNow').onclick=()=>{lockOzel();sfx('tap');toast('🔒 Kilitlendi')};
-async function logSecret(text){const list=[...((data.meta.secretLog||{}).items||[]),{text,by:me,t:Date.now()}].slice(-15);return await write('meta','secretLog',{items:list})}
+async function logSecret(text){
+  secrets.add(text);
+  const list=[...((data.meta.secretLog||{}).items||[]),{text,by:me,t:Date.now()}].slice(-15);
+  return await write('meta','secretLog',{items:list});
+}
 
 [['🔥','Bu gece plan yapma','Sana özel sürprizim var','linear-gradient(135deg,#b91c1c,#7f1d1d)'],['💋','Şu an yanımda olsan…','Seni çok özledim','linear-gradient(135deg,#be185d,#831843)'],['🚿','Duştan yeni çıktım','Bilgin olsun istedim','linear-gradient(135deg,#6d28d9,#4c1d95)'],['🌙','Bu gece bana gel','Seni bekliyorum','linear-gradient(135deg,#312e81,#1e1b4b)'],['🥂','Baş başa kalalım','Sadece ikimiz olalım','linear-gradient(135deg,#9a3412,#7c2d12)'],['🤫','Aklımdan çıkmıyorsun','Şu an seni düşünüyorum','linear-gradient(135deg,#881337,#4c0519)']].forEach(([ic,t,sub,c])=>{const text=ic+' '+t,b=btn('',async()=>{if(await logSecret(text)){sfx('send');toast('🔥 Gönderildi: '+t);notify(text)}});b.style.background=c;b.append(el('div',ic),t,el('small',sub));$('#hotBtns').append(b)});
 
