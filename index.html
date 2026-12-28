@@ -698,18 +698,6 @@ const resetKb=()=>{
   document.documentElement.style.setProperty('--kb','0px');
   document.body.classList.remove('typing');
 };
-if(window.visualViewport){
-  const vv=window.visualViewport;
-  const syncKb=()=>{
-    const diff=Math.round(window.innerHeight-vv.height-vv.offsetTop);
-    const kb=diff>100?diff:0;
-    document.documentElement.style.setProperty('--kb',kb+'px');
-    document.body.classList.toggle('typing',kb>0);
-  };
-  vv.addEventListener('resize',syncKb);
-  vv.addEventListener('scroll',syncKb);
-}
-
 (function initSky(){
   const h=new Date().getHours();
   $('#greet').textContent=h<6?'İyi geceler 🌙':h<12?'Günaydın ☀️':h<18?'İyi günler 🌤️':h<21?'İyi akşamlar 🌆':'İyi geceler 🌙';
@@ -1039,20 +1027,19 @@ $('#began').onclick=async e=>{const b=e.target;if(b.dataset.ok!=='1'){b.dataset.
 const say=t=>{$('#pushState').textContent=t;$('#status').textContent=t};
 
 const secrets=new Set();
+const role=()=>firebase.auth().currentUser.email===CEYDA?1:0;
+async function saveDevice(sub){
+  const j=JSON.stringify(sub),mine='device'+role(),other='device'+(1-role());
+  if((data.meta[other]||{}).j===j)await write('meta',other,null);
+  return (data.meta[mine]||{}).j===j||await write('meta',mine,{j});
+}
 async function notify(message){
-  const url=(data.meta.push||{}).url,mySub=data.meta['sub'+me],targetSub=data.meta['sub'+(1-me)];
-  if(!url||!targetSub||!targetSub.j)return;
+  const url=(data.meta.push||{}).url,u=firebase.auth().currentUser;if(!url||!u)return;
+  const target=data.meta['device'+(1-role())],mine=data.meta['device'+role()];
+  if(!target||!target.j||(mine&&mine.j===target.j))return;
   try{
-    const targetEp=JSON.parse(targetSub.j).endpoint;
-    if(mySub&&mySub.j&&JSON.parse(mySub.j).endpoint===targetEp)return;
-    if('serviceWorker' in navigator){
-      const reg=await navigator.serviceWorker.getRegistration();
-      const cur=reg&&await reg.pushManager.getSubscription();
-      if(cur&&cur.endpoint===targetEp)return;
-    }
     const body=secrets.has(message)?'💌 Özel alanda bir şey var':message;
-    const idToken=await firebase.auth().currentUser.getIdToken();
-    const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken,sub:JSON.parse(targetSub.j),title:name(me)+' 💌',body})});
+    const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({idToken:await u.getIdToken(),sub:JSON.parse(target.j),title:name(role())+' 💌',body})});
     if(!r.ok)throw 0;
   }catch(e){say('Kaydedildi ama bildirim gönderilemedi.')}
 }
@@ -1065,14 +1052,7 @@ $('#push').onclick=async()=>{
     const reg=await navigator.serviceWorker.ready;
     const key=Uint8Array.from(atob("BLgcfQ6B5RBRm7tvD2-HVM5Q_7r0Vuc6SEBpdM3MXPj37PWswZ-zYc0WsHmjBYZ-7DCO-wxbsdkEsNNhz8sgXiU".replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    const subStr=JSON.stringify(sub);
-    if(await write('meta','sub'+me,{j:subStr})){
-      const otherSub=data.meta['sub'+(1-me)];
-      if(otherSub&&otherSub.j&&JSON.parse(otherSub.j).endpoint===sub.endpoint){
-        await write('meta','sub'+(1-me),null);
-      }
-      say('Bildirimler açık ('+name(me)+') ✓');sfx('send');toast('🔔 Bildirimler açıldı');
-    }
+    if(await saveDevice(sub)){say('Bildirimler açık ('+name(role())+') ✓');sfx('send');toast('🔔 Bildirimler açıldı')}
   }catch(e){say('Bildirim açılamadı: '+e.message)}
 };
 const CEYDA='ceydacavus21@gmail.com';
@@ -1174,7 +1154,7 @@ $('#aiForm').onsubmit=async e=>{
 };
 aiRender();
 let refreshed=false;
-async function refreshSub(){if(refreshed||!ready||!window.Notification||Notification.permission!=='granted')return;refreshed=true;try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(!sub){say('Bildirim aboneliği düşmüş. Ayarlar’dan tekrar aç.');return}const j=JSON.stringify(sub);if((data.meta['sub'+me]||{}).j!==j)await write('meta','sub'+me,{j})}catch(e){}}
+async function refreshSub(){if(refreshed||!ready||!window.Notification||Notification.permission!=='granted')return;refreshed=true;try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(!sub){say('Bildirim aboneliği düşmüş. Ayarlar’dan tekrar aç.');return}await saveDevice(sub)}catch(e){}}
 let clipId=null,clipRec=null;
 function clips(){const u=firebase.auth().currentUser,mine=u&&u.email!==CEYDA;$('#clips').replaceChildren(...['❤️ Seni özledim','☀️ Günaydın','🌙 İyi geceler','🫂 Moralin bozuksa','🎂 İyi ki doğdun','👋 Hoş geldin aşkım'].map((title,i)=>{const id='c'+i,c=data.clips[id],li=row(title,c?'Kayıt hazır':'Henüz kayıt yok');if(c){const pb=btn('▶',()=>playAudio(c.audio,pb));li.append(pb)}if(mine)li.append(btn(clipId===id?'⏹':'🎙️',()=>record(id)));if(mine&&c)li.append(delBtn('clips',id));return li}))}
 async function record(id){
@@ -1424,40 +1404,40 @@ body.typing #chatComposer {
 }
 </style>
 
+<style>
+label:has(#who){display:none}
+#room{position:fixed;left:0;right:0;margin:0 auto;width:min(460px,100%);top:0;bottom:var(--nav-h,74px);z-index:23;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+#room:has(#sohbet[hidden]){display:none}
+#room #sohbet{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 16px 20px}
+#room #chatComposer{position:static!important;flex:none;width:100%;margin:0;padding:8px 12px!important;box-shadow:none}
+#room .rx-picker{position:absolute!important;bottom:70px!important;animation:none}
+body:has(#sohbet:not([hidden])){overflow:hidden}
+body.roomkb nav#topNav{display:none!important}
+</style>
 <script>
-(function(){
-  let isFocused = false;
-
-  const updateKb = () => {
-    if (!isFocused) {
-      document.documentElement.style.setProperty('--kb', '0px');
-      return;
-    }
-    if (window.visualViewport) {
-      const vv = window.visualViewport;
-      const diff = Math.round(window.innerHeight - vv.height - vv.offsetTop);
-      document.documentElement.style.setProperty('--kb', (diff > 50 ? diff : 0) + 'px');
-    }
+(()=>{
+  const q=s=>document.querySelector(s),room=document.createElement('div'),list=q('#sohbet'),input=q('#chatInput'),vv=window.visualViewport;
+  room.id='room';room.append(list,q('#chatComposer'),q('#rxPicker'));document.body.append(room);
+  let stick=true;
+  const down=()=>{list.scrollTop=list.scrollHeight};
+  list.addEventListener('scroll',()=>{stick=list.scrollHeight-list.scrollTop-list.clientHeight<80},{passive:true});
+  const fit=()=>{
+    const typing=document.activeElement===input&&vv;
+    document.body.classList.toggle('roomkb',!!typing);
+    room.style.top=typing?vv.offsetTop+'px':'';
+    room.style.height=typing?vv.height+'px':'';
+    room.style.bottom=typing?'auto':'';
+    room.style.paddingTop=typing?'0px':'';
+    if(stick)down();
   };
-
-  document.addEventListener('focusin', e => {
-    if (e.target.matches('input:not([type=file]):not([type=color]), textarea')) {
-      isFocused = true;
-      document.body.classList.add('typing');
-      setTimeout(updateKb, 100);
-    }
-  });
-
-  document.addEventListener('focusout', () => {
-    isFocused = false;
-    document.body.classList.remove('typing');
-    document.documentElement.style.setProperty('--kb', '0px');
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateKb);
-    window.visualViewport.addEventListener('scroll', updateKb);
-  }
+  const later=()=>{fit();setTimeout(fit,120);setTimeout(fit,400)};
+  input.addEventListener('focus',()=>{stick=true;later()});
+  input.addEventListener('blur',later);
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+  q('#chatComposer button.p').addEventListener('pointerdown',e=>e.preventDefault());
+  new MutationObserver(()=>{if(stick)down()}).observe(q('#chat'),{childList:true});
+  new MutationObserver(()=>{if(!list.hidden){stick=true;setTimeout(down,100)}else input.blur()}).observe(list,{attributes:true,attributeFilter:['hidden']});
+  fit();
 })();
 </script>
 </body>
