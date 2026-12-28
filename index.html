@@ -608,12 +608,13 @@ const CLOUD_NAME='ibs3g0sj';
 const CLOUD_PRESET='ceydaveyaman';
 
 if(window.visualViewport){
+  const vv=window.visualViewport;
   const syncKb=()=>{
-    const vv=window.visualViewport;
     const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
     document.documentElement.style.setProperty('--kb',kb+'px');
   };
-  vv.addEventListener('resize',syncKb);vv.addEventListener('scroll',syncKb);
+  vv.addEventListener('resize',syncKb);
+  vv.addEventListener('scroll',syncKb);
 }
 
 (function initSky(){
@@ -981,7 +982,7 @@ function extra(){
 }
 
 function render(){
-  hello();locs();clips();refreshSub();looks();more();party();gift();extras();tickLive();
+  hello();locs();clips();refreshSub();looks();more();party();gift();extras();extra();tickLive();
   const s=S();$('#title').textContent=s.a&&s.b?s.a+' & '+s.b:'Bizim Köşe';
   if(s.since){const n=Math.max(Math.floor((today()-utc(s.since))/864e5),0);animateDays(n);$('#daysText').textContent='gündür birlikteyiz · dokun'}
   const ds=[[name(0)+' doğum günü',s.ba],[name(1)+' doğum günü',s.bb],['Tanışma yıl dönümü',s.met],['İlişki yıl dönümü',s.since]].filter(x=>x[1]).map(([t,d])=>[t,next(d)]).sort((a,b)=>a[1]-b[1]);
