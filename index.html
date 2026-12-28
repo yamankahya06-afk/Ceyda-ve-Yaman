@@ -32,24 +32,25 @@
   --glow2:rgba(255,209,92,.16);
   --spring:cubic-bezier(.34,1.56,.64,1);
   --ease:cubic-bezier(.22,1,.36,1);
+  --kb:0px;
   color-scheme:light;
 }
 :root[data-t="1"]{
-  --bg:#130d24;--surface:rgba(30,21,54,.86);--surface-solid:#1e1536;--surface-soft:#2a1f4a;
+  --bg:#130d24;--surface:rgba(30,21,54,.88);--surface-solid:#1e1536;--surface-soft:#2a1f4a;
   --ink:#f8f5ff;--soft:#aba0c7;--pink:#9d5cff;--pink-dark:#6b21a8;
   --line:rgba(157,92,255,.22);--shadow:0 10px 26px rgba(0,0,0,.34);--input:#261b42;
   --glow1:rgba(157,92,255,.22);--glow2:rgba(236,72,153,.14);
   color-scheme:dark;
 }
 :root[data-t="2"]{
-  --bg:#0a1526;--surface:rgba(18,34,59,.86);--surface-solid:#12223b;--surface-soft:#1b3154;
+  --bg:#0a1526;--surface:rgba(18,34,59,.88);--surface-solid:#12223b;--surface-soft:#1b3154;
   --ink:#f0f7ff;--soft:#94acc9;--pink:#3b82f6;--pink-dark:#1d4ed8;
   --line:rgba(59,130,246,.22);--shadow:0 10px 26px rgba(0,0,0,.36);--input:#172b4a;
   --glow1:rgba(59,130,246,.22);--glow2:rgba(56,189,248,.14);
   color-scheme:dark;
 }
 :root[data-t="3"]{
-  --bg:#0c0c0f;--surface:rgba(24,24,29,.88);--surface-solid:#18181d;--surface-soft:#25252d;
+  --bg:#0c0c0f;--surface:rgba(24,24,29,.9);--surface-solid:#18181d;--surface-soft:#25252d;
   --ink:#fafafa;--soft:#9d9da8;--pink:#e12d6f;--pink-dark:#9f1239;
   --line:rgba(255,255,255,.10);--shadow:0 10px 26px rgba(0,0,0,.48);--input:#202027;
   --glow1:rgba(225,45,111,.18);--glow2:rgba(147,51,234,.14);
@@ -180,14 +181,22 @@ li a{color:var(--pink);font-weight:700;text-decoration:none;font-size:.86rem}
 li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .done{opacity:.6}.done span{text-decoration:line-through;color:var(--soft)}
 
-.chat-top{
-  position:sticky;top:calc(74px + env(safe-area-inset-top,0px));z-index:14;
-  background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid var(--line);border-radius:20px;padding:8px 10px;margin-bottom:12px;
-  box-shadow:var(--shadow);
+/* WhatsApp / iMessage Tarzı Altta Sabit Sohbet Çubuğu */
+#sohbet{padding-bottom:116px}
+.chat-composer{
+  position:fixed;left:50%;bottom:calc(8px + var(--kb) + env(safe-area-inset-bottom,0px));z-index:25;
+  transform:translateX(-50%);width:min(460px,100%);
+  padding:8px 12px 10px;
+  background:color-mix(in srgb,var(--surface-solid) 92%,transparent);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -10px 30px rgba(0,0,0,.16);
 }
-.chat-top #mic{width:100%;padding:8px 12px;font-size:.84rem;border-radius:14px}
-.chat-top .row{margin:6px 0 0}
+.chat-composer .row{display:flex;align-items:center;gap:6px;margin:0}
+.chat-composer input{flex:1;border-radius:999px;padding:11px 16px;background:var(--input)}
+.chat-composer #mic{width:44px;height:44px;padding:0;border-radius:50%;flex-shrink:0;font-size:1.05rem;display:grid;place-content:center}
+.chat-composer button.p{border-radius:999px;padding:11px 16px;flex-shrink:0}
+.chat-composer #mic.rec{background:#dc2626;color:#fff;border-color:transparent;animation:beatPulse 1s infinite}
 
 .terrarium{margin-top:12px;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
 .dome{width:76px;height:86px;flex-shrink:0;position:relative;display:grid;place-items:center}
@@ -464,11 +473,14 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 
 <section id="sohbet" hidden>
   <h2>Sohbetimiz 💬</h2>
-  <div class="chat-top">
-    <button type="button" id="mic">🎤 Sesli mesaj kaydet</button>
-    <form class="row" data-col="chat"><input placeholder="Mesaj yaz" aria-label="Mesaj" maxlength="500" required><button class="p">Gönder</button></form>
-  </div>
   <ul id="chat"></ul>
+  <div class="chat-composer" id="chatComposer" hidden>
+    <form class="row" data-col="chat">
+      <button type="button" id="mic" title="Sesli mesaj kaydet">🎤</button>
+      <input placeholder="Mesaj yaz…" aria-label="Mesaj" maxlength="500" required>
+      <button class="p">Gönder</button>
+    </form>
+  </div>
 </section>
 
 <section id="dongu" hidden>
@@ -595,6 +607,16 @@ const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;ret
 const CLOUD_NAME='ibs3g0sj';
 const CLOUD_PRESET='ceydaveyaman';
 
+/* iOS Klavye Yüksekliği Desteği */
+if(window.visualViewport){
+  const syncKb=()=>{
+    const vv=window.visualViewport;
+    const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+    document.documentElement.style.setProperty('--kb',kb+'px');
+  };
+  vv.addEventListener('resize',syncKb);vv.addEventListener('scroll',syncKb);
+}
+
 (function initSky(){
   const h=new Date().getHours();
   $('#greet').textContent=h<6?'İyi geceler 🌙':h<12?'Günaydın ☀️':h<18?'İyi günler 🌤️':h<21?'İyi akşamlar 🌆':'İyi geceler 🌙';
@@ -713,10 +735,12 @@ allTabs.forEach(([id,ic,t],i)=>{
   const b=btn('',()=>{
     sfx('tab');if(id!=='ozel')lockOzel();
     document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+    $('#chatComposer').hidden=id!=='sohbet';
     document.querySelectorAll('#topNav button').forEach(x=>x.removeAttribute('aria-current'));
     b.setAttribute('aria-current','page');
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
-    scrollTo({top:0,behavior:'smooth'});
+    if(id==='sohbet')setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({block:'end'}),80);
+    else scrollTo({top:0,behavior:'smooth'});
   });
   b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');
   $('#topNav').append(b);
@@ -842,7 +866,8 @@ $('#saveLetter').onclick=async()=>{const text=$('#letter').value.trim();if(text&
 $('#preview').onclick=()=>openGift($('#letter').value.trim()||(data.meta.letter||{}).text||'Önce bir mektup yaz.');
 async function shrink(f){
   const bm=await createImageBitmap(f);let size=900,img;
-  do{const k=Math.min(1,size/Math.max(bm.width,bm.height)),c=el('canvas');c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7);size*=.8}while(img.length>600000);
+  do{const k=Math.min(1,size/Math.max(bm.width,bm.height)),c=el('canvas');c.width=bm.width*k;c.height=bm.height*k;
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7);size*=.8}while(img.length>600000);
   return img;
 }
 async function uploadCloudinary(file){
@@ -868,9 +893,9 @@ $('#mic').onclick=async()=>{
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[],m=new MediaRecorder(stream,{audioBitsPerSecond:32000});rec=m;
     const timer=setTimeout(()=>m.state==='recording'&&m.stop(),30000);m.ondataavailable=e=>chunks.push(e.data);
-    m.onstop=()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());rec=null;b.textContent='🎤 Sesli mesaj kaydet';const fr=new FileReader();fr.onload=async()=>{if(fr.result.length>900000){b.textContent='Kayıt çok büyük, daha kısa dene';return}if(await write('chat',newId(),{text:'🎤 Sesli mesaj',audio:fr.result,by:me,t:Date.now()})){sfx('send');toast('🎤 Sesli mesaj gönderildi');notify('🎤 Sesli mesaj')}};fr.readAsDataURL(new Blob(chunks,{type:m.mimeType}))};
-    m.start();b.textContent='⏹ Durdur ve gönder (en fazla 30 sn)';
-  }catch(x){b.textContent='Mikrofon izni gerekiyor'}
+    m.onstop=()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());rec=null;b.classList.remove('rec');b.textContent='🎤';const fr=new FileReader();fr.onload=async()=>{if(fr.result.length>900000){toast('Kayıt çok büyük');return}if(await write('chat',newId(),{text:'🎤 Sesli mesaj',audio:fr.result,by:me,t:Date.now()})){sfx('send');toast('🎤 Sesli mesaj gönderildi');notify('🎤 Sesli mesaj')}};fr.readAsDataURL(new Blob(chunks,{type:m.mimeType}))};
+    m.start();b.classList.add('rec');b.textContent='⏹';toast('🎙️ Kayıt başladı (en fazla 30 sn)');
+  }catch(x){toast('Mikrofon izni gerekiyor')}
 };
 function speak(text){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';const tr=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('tr'));if(tr)u.voice=tr;speechSynthesis.speak(u)}catch(e){}}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
@@ -956,7 +981,7 @@ $('#moodBtns').querySelectorAll('button').forEach((b,i)=>{b.style.flex=1;b.setAt
 $('#who').value=me;$('#who').onchange=e=>{me=+e.target.value;put('me',me);render()};
 document.querySelectorAll('form[data-col]').forEach(f=>f.onsubmit=async e=>{
   e.preventDefault();const i=f.querySelector('input'),text=i.value.trim();
-  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){i.value='';sfx('send');if(f.dataset.col==='chat')notify(text);else toast('✓ Eklendi')}
+  if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){i.value='';sfx('send');if(f.dataset.col==='chat'){notify(text);setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({behavior:'smooth',block:'end'}),80)}else toast('✓ Eklendi')}
 });
 for(const [sel,id] of [['#set','settings'],['#cycle','cycle']])$(sel).onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));if(v.len)v.len=+v.len;const b=f.querySelector('button');if(await write('meta',id,v)){b.textContent='Kaydedildi';sfx('send');toast('✓ Ayarlar kaydedildi');setTimeout(()=>b.textContent='Kaydet',1500)}};
 firebase.initializeApp({apiKey:"AIzaSyBAq5es1w0rl0SMmJHsPnsIkf_-N6EHhMY",authDomain:"ceyda-ve-yaman.firebaseapp.com",projectId:"ceyda-ve-yaman",storageBucket:"ceyda-ve-yaman.firebasestorage.app",messagingSenderId:"16181127605",appId:"1:16181127605:web:bdce37cf988989475791fc"});
