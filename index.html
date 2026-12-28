@@ -1361,5 +1361,85 @@ body.typing .chat-composer{bottom:var(--kb)}
   selectTab(location.hash.replace(/^#/,''),false);
 })();
 </script>
+  <style>
+/* 1. Sohbet yazma çubuğunu alt menüye tam bitişik sabitle */
+#sohbet {
+  padding-bottom: calc(var(--nav-h, 76px) + 74px) !important;
+}
+.chat-composer {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  width: min(460px, 100%) !important;
+  bottom: calc(var(--nav-h, 76px) + var(--kb, 0px)) !important;
+  transform: none !important;
+  padding: 8px 12px !important;
+  border-radius: 0 !important;
+  z-index: 25 !important;
+}
+
+/* 2. Emoji tepki çubuğunu tam ortaya sabitle (animasyon kaydırmasını engelle) */
+.rx-picker {
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  width: max-content !important;
+  max-width: calc(100vw - 24px) !important;
+  transform: none !important;
+  animation: none !important;
+  bottom: calc(var(--nav-h, 76px) + 68px + var(--kb, 0px)) !important;
+  z-index: 85 !important;
+}
+</style>
+
+<script>
+(function(){
+  /* Alt menü yüksekliğini ölçüp sohbet çubuğunu tam bitişik tut */
+  function syncNavHeight() {
+    const nav = document.querySelector('#dock, nav:not(#topNav), .bottom-nav');
+    const h = nav ? Math.round(nav.getBoundingClientRect().height) : 76;
+    document.documentElement.style.setProperty('--nav-h', h + 'px');
+  }
+  syncNavHeight();
+  window.addEventListener('resize', syncNavHeight);
+
+  /* 3. Kendi telefonuna asla bildirim gitmesin */
+  const _origNotify = notify;
+  notify = async function(message) {
+    const targetSub = data.meta['sub' + (1 - me)];
+    if (!targetSub || !targetSub.j) return;
+    try {
+      const targetEp = JSON.parse(targetSub.j).endpoint;
+      const mySub = data.meta['sub' + me];
+      if (mySub && mySub.j && JSON.parse(mySub.j).endpoint === targetEp) return;
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const cur = reg && await reg.pushManager.getSubscription();
+        if (cur && cur.endpoint === targetEp) return;
+      }
+    } catch (e) {}
+    return _origNotify(message);
+  };
+
+  /* Bildirimleri açarken karşı tarafta aynı telefon kayıtlıysa temizle */
+  const pushBtn = document.querySelector('#push');
+  if (pushBtn) {
+    const origClick = pushBtn.onclick;
+    pushBtn.onclick = async function(e) {
+      if (origClick) await origClick.call(this, e);
+      try {
+        const mySub = data.meta['sub' + me];
+        const otherSub = data.meta['sub' + (1 - me)];
+        if (mySub && otherSub && mySub.j && otherSub.j) {
+          if (JSON.parse(mySub.j).endpoint === JSON.parse(otherSub.j).endpoint) {
+            await write('meta', 'sub' + (1 - me), null);
+          }
+        }
+      } catch (err) {}
+    };
+  }
+})();
+</script>
 </body>
 </html>
