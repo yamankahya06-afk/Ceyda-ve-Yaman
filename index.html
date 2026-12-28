@@ -181,7 +181,6 @@ li a{color:var(--pink);font-weight:700;text-decoration:none;font-size:.86rem}
 li img{width:100%;border-radius:14px;display:block;margin-bottom:6px}
 .done{opacity:.6}.done span{text-decoration:line-through;color:var(--soft)}
 
-/* WhatsApp / iMessage Tarzı Altta Sabit Sohbet Çubuğu */
 #sohbet{padding-bottom:116px}
 .chat-composer{
   position:fixed;left:50%;bottom:calc(8px + var(--kb) + env(safe-area-inset-bottom,0px));z-index:25;
@@ -598,7 +597,8 @@ label{display:block;margin-bottom:11px;font-size:.84rem;font-weight:700;color:va
 const $=s=>document.querySelector(s);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let db=null,ready=false,me=get('me')===1?1:0,data={meta:{},shop:{},notes:{},chat:{},sig:{},plans:{},album:{},why:{},todo:{},clips:{}};
+let db=null,ready=false,me=get('me')===1?1:0;
+let data={meta:{},shop:{},notes:{},chat:{},sig:{},plans:{},album:{},why:{},todo:{},clips:{},draw:{},wish:{}};
 const S=()=>data.meta.settings||{};
 const name=i=>(i?S().b:S().a)||(i?'Sevgilim':'Ben');
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -607,7 +607,6 @@ const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;ret
 const CLOUD_NAME='ibs3g0sj';
 const CLOUD_PRESET='ceydaveyaman';
 
-/* iOS Klavye Yüksekliği Desteği */
 if(window.visualViewport){
   const syncKb=()=>{
     const vv=window.visualViewport;
@@ -731,20 +730,29 @@ $('#logoBtn').onclick=()=>{hearts();toast('💗 Seni seviyorum')};
 function lockOzel(){$('#ozelLock').hidden=false;$('#ozelBody').hidden=true;$('#ozelPass').value=''}
 
 const allTabs=[['ev','🏠','Evimiz'],['sinyal','💘','Sinyal'],['sohbet','💬','Sohbet'],['album','📷','Albüm'],['ai','🤖','Asistan'],['dongu','🩸','Döngü'],['takvim','📅','Takvim'],['liste','🛒','Liste'],['not','📝','Notlar'],['biz','🫙','Biz'],['oyun','🎨','Birlikte'],['istek','🎁','İstekler'],['ozel','🔒','Özel'],['ayar','⚙️','Ayarlar']];
-allTabs.forEach(([id,ic,t],i)=>{
-  const b=btn('',()=>{
-    sfx('tab');if(id!=='ozel')lockOzel();
-    document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
-    $('#chatComposer').hidden=id!=='sohbet';
+const tabButtons={};
+function selectTab(id,syncHash=true){
+  const target=allTabs.some(([k])=>k===id)?id:'ev';
+  try{
+    if(target!=='ozel')lockOzel();
+    document.querySelectorAll('section').forEach(s=>{s.hidden=s.id!==target});
+    $('#chatComposer').hidden=target!=='sohbet';
     document.querySelectorAll('#topNav button').forEach(x=>x.removeAttribute('aria-current'));
-    b.setAttribute('aria-current','page');
-    b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
-    if(id==='sohbet')setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({block:'end'}),80);
+    const b=tabButtons[target];
+    if(b){b.setAttribute('aria-current','page');b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+    if(syncHash&&location.hash.replace(/^#/,'')!==target)history.replaceState(null,'','#'+target);
+    if(target==='sohbet')setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({block:'end'}),80);
     else scrollTo({top:0,behavior:'smooth'});
-  });
-  b.append(el('div',ic),t);if(!i)b.setAttribute('aria-current','page');
+  }catch(e){}
+}
+allTabs.forEach(([id,ic,t],i)=>{
+  const b=btn('',()=>{sfx('tab');selectTab(id,true)});
+  tabButtons[id]=b;
+  b.append(el('div',ic),t);
+  if(!i)b.setAttribute('aria-current','page');
   $('#topNav').append(b);
 });
+window.addEventListener('hashchange',()=>selectTab(location.hash.replace(/^#/,''),false));
 
 const fail=()=>{$('#status').textContent='Kaydedilemedi.';toast('⚠️ Bağlantı hatası')};
 async function write(col,id,val){
@@ -954,6 +962,24 @@ $('#hello').onclick=()=>{new Audio(data.clips.c5.audio).play().catch(()=>{});$('
 let daysShown=null;
 function animateDays(target){if(daysShown===target)return;daysShown=target;const elDays=$('#days'),t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/700);elDays.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
+let live=null,held=null,beatT=[0,0],seenT=[0,0],partyAt=0;
+const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+const safe=u=>/^https?:\/\//i.test(u||'');
+function paint(cv){if(!cv)return;const c=cv.getContext('2d');c.clearRect(0,0,1000,1000);c.lineWidth=12;c.lineCap=c.lineJoin='round';for(const s of [...Object.values(data.draw||{}).sort((a,b)=>a.t-b.t),live].filter(Boolean)){c.strokeStyle=s.c;c.beginPath();c.moveTo(s.p[0],s.p[1]);for(let i=0;i<s.p.length;i+=2)c.lineTo(s.p[i]+.1,s.p[i+1]);c.stroke()}}
+
+const labels={kahve:'Kahve',beden:'Beden',yuzuk:'Yüzük',ayak:'Ayakkabı',cicek:'Çiçek'};
+let cardFor=-1;
+function extra(){
+  paint($('#pad'));paint($('#peek'));
+  for(const i of [0,1]){const x=data.meta['touch'+i];if(x&&x.t!==beatT[i]&&Math.abs(Date.now()-x.t)<30000){beatT[i]=x.t;seenT[i]=Date.now()}if(!x)seenT[i]=0}
+  $('#music').replaceChildren(...[0,1].map(i=>{const m=data.meta['music'+i],li=row(name(i),m?'🎵 '+m.song:'Henüz paylaşmadı');if(m&&safe(m.url))li.append(link(m.url,'Aç'));if(m)li.append(btn('Birlikte',async()=>{if(await write('meta','party',{song:m.song,url:m.url,at:Date.now()+10000})){sfx('send');toast('🎧 Geri sayım başladı');notify('🎧 Birlikte dinleyelim, uygulamayı aç')}}));return li}));
+  $('#wish').replaceChildren(...sorted('wish').reverse().map(([id,x])=>{const li=row(x.text,name(x.by));if(x.img){const i=el('img');i.src=x.img;i.alt=x.text;i.style.width='80px';li.prepend(i)}if(safe(x.url))li.append(link(x.url,'Link'));li.append(delBtn('wish',id));return li}));
+  $('#cards').replaceChildren(...[0,1].map(i=>{const c=data.meta['card'+i]||{};return row(name(i),Object.keys(labels).filter(k=>c[k]).map(k=>labels[k]+': '+c[k]).join(' · ')||'Henüz doldurulmadı')}));
+  const mine=data.meta['card'+me];if(mine&&cardFor!==me){cardFor=me;for(const k in labels)$('#cform')[k].value=mine[k]||''}
+  const sItems=[...((data.meta.secretLog||{}).items||[])].reverse(),when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#secretLog').replaceChildren(...(sItems.length?sItems.map(x=>row(x.text,name(x.by)+', '+when(x.t))):[row('Henüz kayıt yok','İlk hamleyi sen yap 🔥')]));
+}
+
 function render(){
   hello();locs();clips();refreshSub();looks();more();party();gift();extras();tickLive();
   const s=S();$('#title').textContent=s.a&&s.b?s.a+' & '+s.b:'Bizim Köşe';
@@ -984,26 +1010,7 @@ document.querySelectorAll('form[data-col]').forEach(f=>f.onsubmit=async e=>{
   if(text&&await write(f.dataset.col,newId(),{text,by:me,t:Date.now()})){i.value='';sfx('send');if(f.dataset.col==='chat'){notify(text);setTimeout(()=>$('#chat').lastElementChild?.scrollIntoView({behavior:'smooth',block:'end'}),80)}else toast('✓ Eklendi')}
 });
 for(const [sel,id] of [['#set','settings'],['#cycle','cycle']])$(sel).onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));if(v.len)v.len=+v.len;const b=f.querySelector('button');if(await write('meta',id,v)){b.textContent='Kaydedildi';sfx('send');toast('✓ Ayarlar kaydedildi');setTimeout(()=>b.textContent='Kaydet',1500)}};
-firebase.initializeApp({apiKey:"AIzaSyBAq5es1w0rl0SMmJHsPnsIkf_-N6EHhMY",authDomain:"ceyda-ve-yaman.firebaseapp.com",projectId:"ceyda-ve-yaman",storageBucket:"ceyda-ve-yaman.firebasestorage.app",messagingSenderId:"16181127605",appId:"1:16181127605:web:bdce37cf988989475791fc"});
-let stops=[];
-$('#login').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#err').textContent='';try{await firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pass.value)}catch(x){$('#err').textContent='Giriş yapılamadı. E-posta ve şifreyi kontrol et.'}};
-firebase.auth().onAuthStateChanged(user=>{
-  $('#login').hidden=!!user;stops.forEach(f=>f());stops=[];ready=false;if(!user)return;
-  db=firebase.firestore();const seen=new Set();
-  for(const col of Object.keys(data))stops.push(db.collection(col).onSnapshot(q=>{
-    data[col]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));seen.add(col);
-    if(seen.size===Object.keys(data).length){ready=true;$('#status').textContent='Canlı'}
-    if(col==='meta')fill();render();
-  },()=>$('#status').textContent='Verilere erişilemedi.'));
-});
-render();
-</script>
-<script>
-data.draw={};data.wish={};
-const oldRender=render;let live=null,held=null,beatT=[0,0],seenT=[0,0],partyAt=0;
-const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
-const safe=u=>/^https?:\/\//i.test(u||'');
-function paint(cv){const c=cv.getContext('2d');c.clearRect(0,0,1000,1000);c.lineWidth=12;c.lineCap=c.lineJoin='round';for(const s of [...Object.values(data.draw).sort((a,b)=>a.t-b.t),live].filter(Boolean)){c.strokeStyle=s.c;c.beginPath();c.moveTo(s.p[0],s.p[1]);for(let i=0;i<s.p.length;i+=2)c.lineTo(s.p[i]+.1,s.p[i+1]);c.stroke()}}
+
 const pad=$('#pad'),point=e=>{const b=pad.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height].map(v=>Math.round(v*1000))};
 pad.onpointerdown=e=>{if(!ready)return;pad.setPointerCapture(e.pointerId);live={p:point(e),c:$('#pen').value,by:me,t:Date.now()};paint(pad)};
 pad.onpointermove=e=>{if(live&&live.p.length<1500){live.p.push(...point(e));paint(pad)}};
@@ -1034,18 +1041,30 @@ $('#sendCard').onclick=async()=>{if(!curCard){toast('Önce bir kart çek 🃏');
 
 [['👑','Bu Gece Kontrol Sende','Ne istersen o olur'],['💆‍♀️','Sınırsız Masaj Hakkı','İstediğin an, itirazsız'],['✨','Hayır Diyemeyeceğin 1 İstek','Tek şart: hemen şimdi'],['🎬','Gece Boyu Film & Sarılma','Telefonlar uçak modunda']].forEach(([ic,t,sub])=>{const box=el('div',null,'coupon'),info=el('div',null,'c-info');info.append(el('div',t,'c-title'),el('small',sub));const useBtn=btn('Kullan',async()=>{const msg='🎟️ Kupon kullanıldı: '+ic+' '+t;if(await logSecret(msg)){sfx('heart');toast('🎟️ Kupon kullanıldı!');notify(msg)}});useBtn.className='p';box.append(el('div',ic,'c-ic'),info,useBtn);$('#coupons').append(box)});
 
-const labels={kahve:'Kahve',beden:'Beden',yuzuk:'Yüzük',ayak:'Ayakkabı',cicek:'Çiçek'};let cardFor=-1;
-function extra(){
-  paint(pad);paint($('#peek'));
-  for(const i of [0,1]){const x=data.meta['touch'+i];if(x&&x.t!==beatT[i]&&Math.abs(Date.now()-x.t)<30000){beatT[i]=x.t;seenT[i]=Date.now()}if(!x)seenT[i]=0}
-  $('#music').replaceChildren(...[0,1].map(i=>{const m=data.meta['music'+i],li=row(name(i),m?'🎵 '+m.song:'Henüz paylaşmadı');if(m&&safe(m.url))li.append(link(m.url,'Aç'));if(m)li.append(btn('Birlikte',async()=>{if(await write('meta','party',{song:m.song,url:m.url,at:Date.now()+10000})){sfx('send');toast('🎧 Geri sayım başladı');notify('🎧 Birlikte dinleyelim, uygulamayı aç')}}));return li}));
-  $('#wish').replaceChildren(...sorted('wish').reverse().map(([id,x])=>{const li=row(x.text,name(x.by));if(x.img){const i=el('img');i.src=x.img;i.alt=x.text;i.style.width='80px';li.prepend(i)}if(safe(x.url))li.append(link(x.url,'Link'));li.append(delBtn('wish',id));return li}));
-  $('#cards').replaceChildren(...[0,1].map(i=>{const c=data.meta['card'+i]||{};return row(name(i),Object.keys(labels).filter(k=>c[k]).map(k=>labels[k]+': '+c[k]).join(' · ')||'Henüz doldurulmadı')}));
-  const mine=data.meta['card'+me];if(mine&&cardFor!==me){cardFor=me;for(const k in labels)$('#cform')[k].value=mine[k]||''}
-  const sItems=[...((data.meta.secretLog||{}).items||[])].reverse(),when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  $('#secretLog').replaceChildren(...(sItems.length?sItems.map(x=>row(x.text,name(x.by)+', '+when(x.t))):[row('Henüz kayıt yok','İlk hamleyi sen yap 🔥')]));
-}
-render=()=>{oldRender();extra()};
+firebase.initializeApp({apiKey:"AIzaSyBAq5es1w0rl0SMmJHsPnsIkf_-N6EHhMY",authDomain:"ceyda-ve-yaman.firebaseapp.com",projectId:"ceyda-ve-yaman",storageBucket:"ceyda-ve-yaman.firebasestorage.app",messagingSenderId:"16181127605",appId:"1:16181127605:web:bdce37cf988989475791fc"});
+let stops=[];
+$('#login').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#err').textContent='';try{await firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pass.value)}catch(x){$('#err').textContent='Giriş yapılamadı. E-posta ve şifreyi kontrol et.'}};
+firebase.auth().onAuthStateChanged(user=>{
+  $('#login').hidden=!!user;stops.forEach(f=>f());stops=[];ready=false;
+  if(!user){$('#status').textContent='Giriş gerekli';return}
+  db=firebase.firestore();const cols=Object.keys(data),seen=new Set();
+  for(const col of cols){
+    stops.push(db.collection(col).onSnapshot(q=>{
+      data[col]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+      seen.add(col);
+      if(seen.size>=cols.length){ready=true;$('#status').textContent='Canlı'}
+      if(col==='meta')fill();
+      render();
+    },()=>{
+      seen.add(col);
+      if(seen.size>=cols.length){ready=true}
+      $('#status').textContent='Kısmi bağlantı';
+      render();
+    }));
+  }
+});
+selectTab(location.hash.replace(/^#/,''),false);
+render();
 </script>
 </body>
 </html>
