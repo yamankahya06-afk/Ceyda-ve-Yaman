@@ -1319,5 +1319,47 @@ firebase.auth().onAuthStateChanged(user=>{
 selectTab(location.hash.replace(/^#/,''),false);
 render();
 </script>
+<style>
+nav#topNav{position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);margin:0;z-index:24;gap:4px;overflow:visible;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface-solid);border-top:1px solid var(--line)}
+nav#topNav button{flex:1 1 0;min-width:0;padding:7px 2px;box-shadow:none}
+main{padding-bottom:110px}
+.chat-composer{bottom:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+body.typing nav#topNav{display:none!important}
+body.typing .chat-composer{bottom:var(--kb)}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+#tiles button{padding:16px 4px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);font-size:.78rem}
+#tiles div{font-size:1.8rem}
+</style>
+<script>
+(()=>{
+  const main=document.querySelector('main'),mainTabs=['ev','sinyal','sohbet','album'];
+  const block=h=>{const a=[h];for(let n=h.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling)a.push(n);return a};
+  const places=block($('#distCard').previousElementSibling),days=block($('#dates').previousElementSibling),
+    moods=block($('#moods').previousElementSibling),drawing=block($('#peek').previousElementSibling);
+  const section=id=>{const s=el('section');s.id=id;s.hidden=true;main.append(s);return s};
+  section('konum').append(...places);
+  $('#takvim').append($('#meetCard'),...days);
+  $('#sinyal').append($('#terrarium'),...moods);
+  drawing.forEach(n=>n.hidden=true);
+  const more=section('daha'),tiles=el('div');tiles.id='tiles';more.append(el('h2','Daha fazla ✨'),tiles);
+  allTabs.push(['konum','📍','Konum'],['daha','✨','Daha fazla']);
+  for(const [id,ic,t] of allTabs){
+    if(mainTabs.includes(id)||id==='daha')continue;
+    const b=btn('',()=>{sfx('tab');selectTab(id)});b.append(el('div',ic),t);tiles.append(b);
+    if(tabButtons[id])tabButtons[id].hidden=true;
+  }
+  const d=btn('',()=>{sfx('tab');selectTab('daha')});d.append(el('div','✨'),'Daha fazla');tabButtons.daha=d;$('#topNav').append(d);
+  tabButtons.album.lastChild.textContent='Anılar';
+  const old=selectTab;
+  selectTab=(id,sync)=>{
+    old(id,sync);
+    const open=allTabs.some(x=>x[0]===id)?id:'ev';
+    if(!mainTabs.includes(open))d.setAttribute('aria-current','page');
+  };
+  document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=file]):not([type=color]),textarea'))document.body.classList.add('typing')});
+  document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
+  selectTab(location.hash.replace(/^#/,''),false);
+})();
+</script>
 </body>
 </html>
