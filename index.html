@@ -1413,6 +1413,8 @@ label:has(#who){display:none}
 #room .rx-picker{position:absolute!important;bottom:70px!important;animation:none}
 body:has(#sohbet:not([hidden])){overflow:hidden}
 body.roomkb nav#topNav{display:none!important}
+#room #chat li:has(.rx-badge){margin-bottom:12px}
+#room .rx-badge{bottom:-15px!important}
 </style>
 <script>
 (()=>{
@@ -1425,18 +1427,20 @@ body.roomkb nav#topNav{display:none!important}
     const typing=document.activeElement===input&&vv;
     document.body.classList.toggle('roomkb',!!typing);
     room.style.top=typing?vv.offsetTop+'px':'';
-    room.style.height=typing?vv.height+'px':'';
-    room.style.bottom=typing?'auto':'';
+    room.style.height=(typing?vv.height:q('#topNav').getBoundingClientRect().top)+'px';
+    room.style.bottom='auto';
     room.style.paddingTop=typing?'0px':'';
     if(stick)down();
   };
   const later=()=>{fit();setTimeout(fit,120);setTimeout(fit,400)};
   input.addEventListener('focus',()=>{stick=true;later()});
-  input.addEventListener('blur',later);
+  input.addEventListener('blur',()=>{window.scrollTo(0,0);later()});
+  new ResizeObserver(fit).observe(q('#topNav'),{box:'border-box'});
+  addEventListener('resize',later);document.addEventListener('visibilitychange',later);
   if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
   q('#chatComposer button.p').addEventListener('pointerdown',e=>e.preventDefault());
   new MutationObserver(()=>{if(stick)down()}).observe(q('#chat'),{childList:true});
-  new MutationObserver(()=>{if(!list.hidden){stick=true;setTimeout(down,100)}else input.blur()}).observe(list,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!list.hidden){stick=true;later()}else input.blur()}).observe(list,{attributes:true,attributeFilter:['hidden']});
   fit();
 })();
 </script>
